@@ -20,6 +20,7 @@
         </span> · Creado el <span th:text="${#temporals.format(registro.fechaRegistro, 'dd/MM/yyyy HH:mm:ss')}">
         </span>
       </p>
+      <p class="admin-message" role="note" th:if="${accesoProtegido}">Acceso protegido: no puedes cambiar el rol ni desactivar tu propia cuenta o al último administrador activo. Puedes actualizar los demás datos.</p>
       <form class="admin-form" th:action="@{${accion}}" th:object="${formulario}" method="post">
         <div class="admin-message admin-error" role="alert" th:if="${#fields.hasAnyErrors()}">
           Revisa los campos indicados antes de guardar.
@@ -40,16 +41,24 @@
           <span id="correo-error" class="admin-field-error" th:errors="*{correo}">
           </span>
         </div>
+        <div class="admin-field" th:if="${registro != null and registro.id == usuarioSesionId}">
+          <label for="contrasenaActual">Contraseña actual</label>
+          <input type="password" id="contrasenaActual" name="contrasenaActual" maxlength="128" autocomplete="current-password" aria-describedby="contrasenaActual-error">
+          <small>Obligatoria si vas a cambiar tu propia contraseña.</small>
+          <span id="contrasenaActual-error" class="admin-field-error" th:errors="*{contrasenaActual}"></span>
+        </div>
         <div class="admin-field">
           <label for="contrasena">Contraseña</label>
-          <input type="password" id="contrasena" name="contrasena" maxlength="128" autocomplete="new-password" aria-describedby="contrasena-ayuda contrasena-error" th:classappend="${#fields.hasErrors('contrasena')} ? 'admin-invalid'">
-          <small id="contrasena-ayuda">Obligatoria para activar una cuenta sin contraseña. Al editar, déjala vacía para conservar la actual.</small>
+          <input type="password" id="contrasena" name="contrasena" maxlength="72" autocomplete="new-password" aria-describedby="contrasena-ayuda contrasena-error" th:classappend="${#fields.hasErrors('contrasena') or #fields.hasErrors('contrasenaCompatible')} ? 'admin-invalid'">
+          <small id="contrasena-ayuda">Usa al menos 8 caracteres y hasta 72 bytes. Obligatoria para activar una cuenta sin contraseña. Al editar, déjala vacía para conservar la actual.</small>
           <span id="contrasena-error" class="admin-field-error" th:errors="*{contrasena}">
           </span>
+          <span class="admin-field-error" th:errors="*{contrasenaCompatible}"></span>
         </div>
         <div class="admin-field">
           <label for="rol">Rol *</label>
-          <select th:field="*{rol}" th:errorclass="admin-invalid" aria-describedby="rol-error" required>
+          <input th:if="${accesoProtegido}" type="hidden" name="rol" value="ADMIN">
+          <select th:disabled="${accesoProtegido}" th:field="*{rol}" th:errorclass="admin-invalid" aria-describedby="rol-error" required>
             <option value="CLIENTE">Cliente</option>
             <option value="ADMIN">Administrador</option>
           </select>
@@ -58,7 +67,8 @@
         </div>
         <div>
           <label class="admin-check">
-            <input type="checkbox" th:field="*{activo}" th:errorclass="admin-invalid" aria-describedby="activo-error">
+            <input th:if="${accesoProtegido}" type="hidden" name="activo" value="true">
+            <input type="checkbox" th:disabled="${accesoProtegido}" th:field="*{activo}" th:errorclass="admin-invalid" aria-describedby="activo-error">
             Cuenta activa
           </label>
           <span id="activo-error" class="admin-field-error" th:errors="*{activo}">

@@ -46,7 +46,7 @@
               </td>
               <td th:text="${registro.mascota.cliente.nombres}">
               </td>
-              <td th:text="${registro.servicio.nombre}">
+              <td><span th:text="${registro.servicio.nombre}"></span><small class="cita-adicionales" th:if="${registro.adicionalesSolicitados}" th:text="${registro.adicionalesSolicitados}"></small>
               </td>
               <td th:text="${#temporals.format(registro.fecha, 'dd/MM/yyyy HH:mm:ss')}">
               </td>

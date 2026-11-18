@@ -45,4 +45,9 @@ public class MascotaEntity {
     @Size(max = 500)
     @Column(length = 500)
     private String observaciones;
+
+    @Size(max = 40)
+    @Pattern(regexp = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.jpg")
+    @Column(length = 40)
+    private String foto;
 }

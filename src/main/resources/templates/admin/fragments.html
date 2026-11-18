@@ -13,7 +13,9 @@
           <div class="admin-header__actions">
             <button th:replace="~{fragments/navbar :: tema}"></button>
             <a class="admin-button admin-secondary" th:href="@{/}">Ver sitio web ↗</a>
-            <span class="admin-avatar" aria-hidden="true">A</span>
+            <form class="session-logout" th:action="@{/logout}" method="post">
+              <button class="admin-button admin-secondary" type="submit">Cerrar sesión</button>
+            </form>
           </div>
         </div>
       </header>
@@ -31,6 +33,7 @@
       <a th:href="@{/admin/pedidos}" th:attr="aria-current=${seccionAdmin == 'pedidos' ? 'page' : null}">Pedidos</a>
       <a th:href="@{/admin/detalles-pedido}" th:attr="aria-current=${seccionAdmin == 'detalles-pedido' ? 'page' : null}">Detalles</a>
       <a th:href="@{/admin/reclamos}" th:attr="aria-current=${seccionAdmin == 'reclamos' ? 'page' : null}">Reclamos</a>
+      <a th:href="@{/admin/auditoria}" th:attr="aria-current=${seccionAdmin == 'auditoria' ? 'page' : null}">Auditoría</a>
     </nav>
     <div class="admin-actions" th:fragment="accionesProducto(producto)">
       <a class="admin-action-link" th:href="@{/admin/productos/{id}/editar(id=${producto.id})}" th:attr="aria-label=|Editar ${producto.nombre}|">Editar</a>
@@ -46,7 +49,7 @@
     <th:block th:fragment="pie">
       <footer class="admin-footer">
         <p>Pelucas Caninas · Belleza, cuidado y bienestar.</p>
-        <a th:href="@{/admin}">Panel administrativo</a>
+        <span th:text="${nombreSesion}">Administrador</span>
       </footer>
       <script th:src="@{/js/admin.js}"></script>
       <script th:src="@{/js/scroll-reveal.js}"></script>

@@ -31,8 +31,7 @@
               <em>Reclamaciones.</em>
             </h2>
             <p>
-              Estamos para escucharte. Completa la información solicitada para
-              validar tu reclamo o queja.
+              Cuéntanos lo ocurrido y la solución que solicitas. Queremos escucharte y mejorar tu experiencia.
             </p>
           </div>
 
@@ -72,194 +71,15 @@
           </div>
         </div>
 
-        <form class="claims-form formulario-libro" novalidate>
-          <fieldset class="claims-step">
-            <legend>
-              <span>01</span>
-              <strong>Datos de la persona</strong>
-              <small>Información de quien presenta el reclamo</small>
-            </legend>
-
-            <div class="claims-grid">
-              <label class="claim-field claim-field--full">
-                <span> Elegir una fecha <b>*</b> </span>
-                <input type="date" name="fecha" required />
-              </label>
-              <label class="claim-field claim-field--full">
-                <span> Número de documento de identidad <b>*</b> </span>
-                <input
-                  type="text"
-                  name="documento"
-                  inputmode="numeric"
-                  placeholder="Ingresa tu DNI o documento"
-                  required
-                />
-              </label>
-              <label class="claim-field">
-                <span> Nombre <b>*</b> </span>
-                <input
-                  type="text"
-                  name="nombreReclamo"
-                  autocomplete="given-name"
-                  required
-                />
-              </label>
-              <label class="claim-field">
-                <span> Apellido <b>*</b> </span>
-                <input
-                  type="text"
-                  name="apellidoReclamo"
-                  autocomplete="family-name"
-                  required
-                />
-              </label>
-              <label class="claim-field">
-                <span>Email</span>
-                <input type="email" name="emailReclamo" autocomplete="email" />
-              </label>
-              <label class="claim-field">
-                <span> Teléfono <b>*</b> </span>
-                <input
-                  type="tel"
-                  name="telefonoReclamo"
-                  autocomplete="tel"
-                  placeholder="937 317 249"
-                  required
-                />
-              </label>
-              <label class="claim-field claim-field--full">
-                <span>Dirección</span>
-                <input
-                  type="text"
-                  name="direccion"
-                  autocomplete="street-address"
-                />
-              </label>
-            </div>
-          </fieldset>
-
-          <fieldset class="claims-step">
-            <legend>
-              <span>02</span>
-              <strong>Información general</strong>
-              <small>Datos del producto o servicio contratado</small>
-            </legend>
-
-            <div class="claim-field claim-field--full">
-              <span> Identificación del bien contratado <b>*</b> </span>
-              <div class="claim-options">
-                <label>
-                  <input type="radio" name="bien" value="Producto" required />
-                  <span>
-                    <strong>Producto</strong>
-                    Artículo adquirido
-                  </span>
-                </label>
-                <label>
-                  <input type="radio" name="bien" value="Servicio" required />
-                  <span>
-                    <strong>Servicio</strong>
-                    Atención realizada
-                  </span>
-                </label>
-              </div>
-            </div>
-
-            <div class="claims-grid claims-grid--amount">
-              <label class="claim-field">
-                <span> Monto reclamado <b>*</b> </span>
-                <div class="claim-money">
-                  <span>S/</span>
-                  <input
-                    type="number"
-                    name="monto"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                    required
-                  />
-                </div>
-              </label>
-              <label class="claim-field claim-field--full">
-                <span> Descripción <b>*</b> </span>
-                <textarea
-                  name="descripcion"
-                  rows="4"
-                  placeholder="Describe el producto o servicio contratado..."
-                  required
-                ></textarea>
-              </label>
-            </div>
-          </fieldset>
-
-          <fieldset class="claims-step">
-            <legend>
-              <span>03</span>
-              <strong>Detalle de la solicitud</strong>
-              <small>Cuéntanos qué ocurrió y qué solución esperas</small>
-            </legend>
-
-            <div class="claim-field claim-field--full">
-              <span> Selecciona una opción <b>*</b> </span>
-              <div class="claim-options">
-                <label>
-                  <input type="radio" name="tipo" value="Queja" required />
-                  <span>
-                    <strong>Queja</strong>
-                    Atención recibida
-                  </span>
-                </label>
-                <label>
-                  <input type="radio" name="tipo" value="Reclamo" required />
-                  <span>
-                    <strong>Reclamo</strong>
-                    Producto o servicio
-                  </span>
-                </label>
-              </div>
-            </div>
-
-            <label class="claim-field claim-field--full claim-detail">
-              <span> Detalle del reclamo/queja <b>*</b> </span>
-              <textarea
-                name="detalle"
-                rows="4"
-                placeholder="Explícanos el motivo y la solución que solicitas..."
-                required
-              ></textarea>
-            </label>
-
-            <div class="claims-consents">
-              <label>
-                <input type="checkbox" name="declaracion" required />
-                <span>
-                  Declaro que la información que he proporcionado es correcta,
-                  completa y verdadera. <b>*</b>
-                </span>
-              </label>
-              <label>
-                <input type="checkbox" name="flujoDatos" required />
-                <span>
-                  Al enviar este formulario acepto el flujo transfronterizo de
-                  mis datos personales, según la Ley de Protección de Datos
-                  Personales. <b>*</b>
-                </span>
-              </label>
-            </div>
-          </fieldset>
-
-          <button class="claims-submit" type="submit">
-            Validar formulario de ejemplo
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path
-                d="M4 10h11M11 6l4 4-4 4"
-                fill="none"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.8"></path>
-            </svg>
-          </button>
+        <form class="claims-form formulario-libro" th:action="@{/libro-reclamaciones}" th:object="${formulario}" method="post">
+        <div class="claims-feedback" role="status" th:if="${numeroReclamo}">Tu solicitud fue registrada con el número <strong th:text="|#${numeroReclamo}|"></strong>.<a th:if="${sesionIniciada and !sesionAdmin}" th:href="@{/mi-cuenta/reclamos}"> Ver mis reclamos</a></div>
+          <input type="hidden" th:field="*{token}">
+          <div class="claims-feedback claims-invalid" role="alert" th:if="${#fields.hasAnyErrors()}"><strong>Revisa los campos indicados.</strong><ul><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul><a th:href="@{/mi-cuenta/perfil}">Completar mi perfil</a></div>
+          <fieldset class="claims-step"><legend><span>01</span><strong>Datos del reclamante</strong><small>Información de quien presenta la solicitud</small></legend><div class="claims-grid"><label class="claim-field"><span>Nombre completo *</span><input type="text" th:field="*{nombres}" maxlength="160" required aria-describedby="nombres-error"><span class="claims-field-error" id="nombres-error" th:errors="*{nombres}"></span></label><label class="claim-field"><span>Documento de identidad *</span><input type="text" th:field="*{documento}" maxlength="20" required aria-describedby="documento-error"><span class="claims-field-error" id="documento-error" th:errors="*{documento}"></span></label><label class="claim-field"><span>Correo electrónico *</span><input type="email" th:field="*{correo}" maxlength="120" required aria-describedby="correo-error"><span class="claims-field-error" id="correo-error" th:errors="*{correo}"></span></label><label class="claim-field"><span>Teléfono (opcional)</span><input type="tel" th:field="*{telefono}" maxlength="20"  aria-describedby="telefono-error"><span class="claims-field-error" id="telefono-error" th:errors="*{telefono}"></span></label></div></fieldset>
+          <fieldset class="claims-step"><legend><span>02</span><strong>Tu solicitud</strong><small>Cuéntanos qué ocurrió y qué solución esperas</small></legend>
+          <label class="claim-field"><span>Tipo *</span><select th:field="*{tipo}" required><option value="RECLAMO">Reclamo</option><option value="QUEJA">Queja</option></select><span class="claims-field-error" th:errors="*{tipo}"></span></label>
+<label class="claim-field claim-field--full"><span>Descripción de lo ocurrido *</span><textarea th:field="*{descripcion}" rows="5" maxlength="5000" required aria-describedby="descripcion-error"></textarea><span class="claims-field-error" id="descripcion-error" th:errors="*{descripcion}"></span></label><label class="claim-field claim-field--full"><span>Solución solicitada *</span><textarea th:field="*{solicitud}" rows="5" maxlength="5000" required aria-describedby="solicitud-error"></textarea><span class="claims-field-error" id="solicitud-error" th:errors="*{solicitud}"></span></label></fieldset>
+          <button class="claims-submit" type="submit">Enviar solicitud ↗</button>
         </form>
       </section>
     </main>

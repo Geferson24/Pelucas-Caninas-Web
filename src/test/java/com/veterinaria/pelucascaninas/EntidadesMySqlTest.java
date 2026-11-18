@@ -20,11 +20,11 @@ class EntidadesMySqlTest {
     @PersistenceContext EntityManager entityManager;
 
     @Test
-    void mapeaLasDiezTablasYRecuperaTodasLasRelaciones() {
+    void mapeaTablasDelNegocioYAuditoriaYRecuperaRelaciones() {
         assertThat(entityManager.getMetamodel().getEntities())
                 .extracting(e -> e.getJavaType().getAnnotation(Table.class).name())
                 .containsExactlyInAnyOrder("usuario", "cliente", "mascota", "categoria_producto", "producto",
-                        "servicio", "cita", "pedido", "detalle_pedido", "reclamo");
+                        "servicio", "cita", "pedido", "detalle_pedido", "reclamo", "auditoria_administrativa");
 
         var usuario = usuario();
         entityManager.persist(usuario);

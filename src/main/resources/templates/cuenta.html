@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Mi cuenta - Pelucas Caninas', '/css/style-cuenta.css')}"></head>
+  <body class="page">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <main class="account-page" aria-labelledby="account-title">
+      <header th:replace="~{cuenta/fragments :: cabecera}"></header>
+      <nav th:replace="~{cuenta/fragments :: navegacion}"></nav>
+      <th:block th:replace="~{cuenta/fragments :: mensajes}"></th:block>
+      <section class="account-notice" th:unless="${perfilCompleto}" aria-label="Completar perfil">
+        <i class="fa-regular fa-heart" aria-hidden="true"></i>
+        <div><h2>Vamos a conocernos mejor.</h2><p>Completa tu perfil para registrar a tus mascotas y solicitar su próxima cita.</p></div>
+        <a class="account-button" th:href="@{/mi-cuenta/perfil}">Completar mi perfil ↗</a>
+      </section>
+      <section class="account-stats" aria-label="Resumen de tu cuenta">
+        <a class="account-stat" th:href="@{/mi-cuenta/mascotas}"><span class="account-icon"><i class="fa-solid fa-paw" aria-hidden="true"></i></span><strong th:text="${totalMascotas}">0</strong><span>Mis mascotas</span></a>
+        <a class="account-stat" th:href="@{/mi-cuenta/citas}"><span class="account-icon"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span><strong th:text="${totalCitas}">0</strong><span>Próximas citas y solicitudes</span></a>
+        <a class="account-stat" th:href="@{/mi-cuenta/perfil}"><span class="account-icon"><i class="fa-regular fa-user" aria-hidden="true"></i></span><strong th:text="${perfilCompleto} ? 'Listo' : 'Pendiente'">Pendiente</strong><span>Mi perfil de contacto</span></a>
+      </section>
+      <div class="account-columns">
+        <section class="account-panel" aria-labelledby="next-title">
+          <p class="account-eyebrow">Más cuidado, más momentos felices</p><h2 id="next-title">Su próxima <em>visita.</em></h2>
+          <div th:if="${proximaCita != null}">
+            <p class="account-badge" th:text="${#strings.replace(proximaCita.estado, '_', ' ')}"></p>
+            <h3 th:text="${proximaCita.mascota.nombre}"></h3>
+            <p th:text="${proximaCita.servicio.nombre}"></p>
+            <p class="account-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i> <span th:text="${#temporals.format(proximaCita.fecha, 'dd/MM/yyyy · HH:mm')}"></span></p>
+            <p class="account-muted">Hora de Perú. Las solicitudes pendientes requieren confirmación.</p>
+            <a class="account-text-link" th:href="@{/mi-cuenta/citas}">Ver mis citas ↗</a>
+          </div>
+          <div class="account-empty" th:if="${proximaCita == null}">
+            <span class="account-icon"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i></span>
+            <p>Aún no tienes una próxima visita.</p><p class="account-muted">Elige el cuidado que necesita tu mascota y envíanos tu fecha preferida.</p>
+            <a class="account-button" th:href="@{/mi-cuenta/citas/nueva}">Solicitar una cita</a>
+          </div>
+        </section>
+        <aside class="account-panel account-care">
+          <span class="account-icon"><i class="fa-solid fa-paw" aria-hidden="true"></i></span>
+          <h2>Todo empieza con <em>conocerlos.</em></h2>
+          <p>Cuéntanos sobre tus mascotas. Sus datos nos ayudan a preparar un cuidado a su medida.</p>
+          <a class="account-button account-secondary" th:href="@{/mi-cuenta/mascotas}">Ver mis mascotas ↗</a>
+          <p class="account-muted">¿Necesitas ayuda con una cita confirmada? <a class="account-text-link" th:href="@{/contacto}">Hablemos</a>.</p>
+        </aside>
+      </div>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+  </body>
+</html>

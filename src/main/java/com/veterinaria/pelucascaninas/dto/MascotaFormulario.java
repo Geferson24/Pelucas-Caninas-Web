@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -30,4 +31,6 @@ public class MascotaFormulario {
 
     @Size(max = 500, message = "Admite hasta 500 caracteres.")
     private String observaciones;
+
+    private MultipartFile foto;
 }

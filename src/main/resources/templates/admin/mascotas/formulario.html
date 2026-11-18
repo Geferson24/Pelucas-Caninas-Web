@@ -16,13 +16,27 @@
           <p>Los campos con * son obligatorios.</p>
         </div>
       </header>
-      <form class="admin-form" th:action="@{${accion}}" th:object="${formulario}" method="post">
+      <form class="admin-form" th:action="@{${accion}}" th:object="${formulario}" method="post" enctype="multipart/form-data">
         <div class="admin-message admin-error" role="alert" th:if="${#fields.hasAnyErrors()}">
           Revisa los campos indicados antes de guardar.
           <ul>
             <li th:each="error : ${#fields.allErrors()}" th:text="${error}">
             </li>
           </ul>
+        </div>
+        <p class="admin-description" th:if="${#fields.hasAnyErrors()}">Si elegiste una foto, vuelve a seleccionarla antes de guardar.</p>
+        <div class="admin-photo-editor">
+          <div class="admin-photo-preview">
+            <img id="petPhotoPreview" th:src="${registro != null and registro.foto != null} ? @{/admin/mascotas/{id}/foto(id=${registro.id})} : null" th:hidden="${registro == null or registro.foto == null}" alt="Foto actual de la mascota" width="240" height="180">
+            <span id="petPhotoPlaceholder" th:hidden="${registro != null and registro.foto != null}">Sin foto</span>
+          </div>
+          <div class="admin-field">
+            <label for="foto">Foto de la mascota</label>
+            <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" th:classappend="${#fields.hasErrors('foto')} ? 'admin-invalid'" aria-describedby="foto-ayuda foto-error foto-status">
+            <small id="foto-ayuda">JPG o PNG, hasta 5 MB. Si no eliges otra foto, se conserva la actual. El cambio también se mostrará en la cuenta del cliente.</small>
+            <span id="foto-error" class="admin-field-error" th:errors="*{foto}"></span>
+            <span id="foto-status" class="admin-field-error" role="status" aria-live="polite"></span>
+          </div>
         </div>
         <div class="admin-field">
           <label for="idCliente">Cliente responsable *</label>
@@ -73,5 +87,6 @@
     </main>
     <div th:replace="~{admin/fragments :: pie}">
     </div>
+    <script th:src="@{/js/mascota-foto.js}"></script>
   </body>
 </html>

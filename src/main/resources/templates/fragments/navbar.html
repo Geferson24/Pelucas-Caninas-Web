@@ -46,6 +46,8 @@
             th:attr="aria-current=${paginaActiva == 'contacto' ? 'page' : null}"
             th:href="@{/contacto}"
             >Contacto</a>
+          <a class="nav__link nav__account" th:href="${sesionIniciada} ? @{/mi-cuenta} : @{/login}"
+            th:text="${sesionIniciada} ? (${sesionAdmin} ? 'Administrador' : 'Mi cuenta') : 'Iniciar sesión'">Iniciar sesión</a>
         </nav>
         <div class="header-actions">
           <button
@@ -102,7 +104,7 @@
               <circle cx="9.5" cy="19" r="1.25" fill="currentColor"></circle>
               <circle cx="17.3" cy="19" r="1.25" fill="currentColor"></circle></svg><span class="cart-button__count" id="cartCount">0</span>
           </button>
-          <a class="button button--compact login-button" th:href="@{/login}"
+          <a class="button button--compact login-button" th:href="${sesionIniciada} ? @{/mi-cuenta} : @{/login}"
             ><svg viewBox="0 0 20 20" aria-hidden="true">
               <circle
                 cx="10"
@@ -116,7 +118,7 @@
                 fill="none"
                 stroke="currentColor"
                 stroke-linecap="round"
-                stroke-width="1.6"></path></svg><span>Iniciar sesión</span></a>
+                stroke-width="1.6"></path></svg><span th:text="${sesionIniciada} ? (${sesionAdmin} ? 'Administrador' : 'Mi cuenta') : 'Iniciar sesión'">Iniciar sesión</span></a>
         </div>
         <button
           class="menu-button"

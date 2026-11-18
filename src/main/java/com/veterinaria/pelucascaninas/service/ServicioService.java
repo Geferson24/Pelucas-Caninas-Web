@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ServicioService {
+    private final AuditoriaService auditoria;
     private final ServicioRepository repository;
 
     public List<ServicioEntity> listar() {
@@ -68,12 +69,14 @@ public class ServicioService {
         s.setDestacado(form.isDestacado());
         s.setEstado(form.getEstado());
         repository.saveAndFlush(s);
+        auditoria.registrar("servicios", id == null ? "CREAR" : "ACTUALIZAR", s.getId());
     }
 
     @Transactional
     public void eliminar(Integer id) {
         repository.delete(buscar(id));
         repository.flush();
+        auditoria.registrar("servicios", "ELIMINAR", id);
     }
 
     public List<Plan> planes() {

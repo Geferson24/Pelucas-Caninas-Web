@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Pelucas Caninas - Crear cuenta', '/css/style-registro.css')}"></head>
+  <body class="page">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <main>
+      <section class="login login--registro" aria-labelledby="registro-title">
+        <div th:replace="~{fragments/acceso :: visual}"></div>
+        <div class="login__content">
+          <div class="eyebrow login__eyebrow">Nuestra familia crece</div>
+          <h2 id="registro-title">Crea tu cuenta.<em>Cuida de los tuyos.</em></h2>
+          <p>Gestiona tus mascotas, solicita citas y consulta tus pedidos desde un mismo lugar.</p>
+          <form class="login-form registro-form" th:action="@{/registro}" th:object="${formulario}" method="post">
+            <div class="registro-errors" role="alert" tabindex="-1" th:if="${#fields.hasAnyErrors()}">
+              <strong>Revisa los datos para crear tu cuenta.</strong>
+              <ul><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul>
+              <span>Por seguridad, vuelve a escribir ambas contraseñas.</span>
+            </div>
+            <div class="login-field">
+              <label for="nombres">Nombres</label>
+              <input id="nombres" type="text" th:field="*{nombres}" autocomplete="given-name" maxlength="80" required
+                     th:attr="aria-invalid=${#fields.hasErrors('nombres')}" />
+            </div>
+            <div class="login-field">
+              <label for="apellidos">Apellidos <span class="registro-optional">(opcional)</span></label>
+              <input id="apellidos" type="text" th:field="*{apellidos}" autocomplete="family-name" maxlength="80"
+                     th:attr="aria-invalid=${#fields.hasErrors('apellidos')}" />
+            </div>
+            <div class="login-field">
+              <label for="telefono">Teléfono</label>
+              <input id="telefono" type="tel" th:field="*{telefono}" autocomplete="tel" maxlength="20" required
+                     placeholder="Tu número de contacto" th:attr="aria-invalid=${#fields.hasErrors('telefono')}" />
+            </div>
+            <div class="login-field">
+              <label for="correo">Correo electrónico</label>
+              <input id="correo" type="email" th:field="*{correo}" autocomplete="username" maxlength="120" required
+                     placeholder="tu@correo.com" th:attr="aria-invalid=${#fields.hasErrors('correo')}" />
+            </div>
+            <div class="login-field">
+              <label for="password">Contraseña</label>
+              <div class="login-password">
+                <input id="password" name="contrasena" type="password" autocomplete="new-password" minlength="8" maxlength="72" required
+                       aria-describedby="registro-password-help" th:attr="aria-invalid=${#fields.hasErrors('contrasena') or #fields.hasErrors('contrasenaCompatible')}" />
+                <button class="login-password-toggle" type="button" hidden aria-controls="password" aria-label="Mostrar contraseña" aria-pressed="false">
+                  <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <div class="login-field">
+              <label for="confirmarContrasena">Confirmar contraseña</label>
+              <div class="login-password">
+                <input id="confirmarContrasena" name="confirmarContrasena" type="password" autocomplete="new-password" maxlength="72" required
+                       th:attr="aria-invalid=${#fields.hasErrors('confirmarContrasena') or #fields.hasErrors('contrasenasCoinciden')}" />
+                <button class="login-password-toggle" type="button" hidden aria-controls="confirmarContrasena" aria-label="Mostrar confirmación de contraseña" aria-pressed="false">
+                  <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <p class="registro-help" id="registro-password-help">Usa al menos 8 caracteres. La contraseña distingue mayúsculas y minúsculas.</p>
+            <button class="login-submit" type="submit">Crear cuenta <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="login__register">¿Ya tienes cuenta? <a th:href="@{/login}">Iniciar sesión</a></p>
+          <p class="login__register">Conoce cómo cuidamos tus datos en nuestra <a th:href="@{/politica-privacidad}">política de privacidad</a>.</p>
+        </div>
+      </section>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/login.js}"></script>
+  </body>
+</html>

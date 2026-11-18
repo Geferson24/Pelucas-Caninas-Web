@@ -2560,7 +2560,7 @@ h1 em {
     box-shadow 180ms ease;
 }
 
-.login-password input {
+.page .login-password input {
   min-width: 0;
   height: 100%;
   padding: 0 0 0 1rem;

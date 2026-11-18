@@ -12,7 +12,7 @@ USE pelucas_caninas;
 
 -- Un usuario tiene un solo rol. El administrador no necesita ser cliente.
 -- password_hash admite NULL únicamente mientras la cuenta esté desactivada.
--- El mantenimiento de usuarios genera el hash en Java; la autenticación queda para el cuarto avance.
+-- Spring Security verifica los hashes; Java genera BCrypt al mantener las cuentas.
 CREATE TABLE usuario (
   id_usuario INT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(120) NOT NULL,
@@ -55,6 +55,7 @@ CREATE TABLE mascota (
   raza VARCHAR(80) NULL,
   fecha_nacimiento DATE NULL,
   observaciones VARCHAR(500) NULL,
+  foto VARCHAR(40) NULL COMMENT 'Nombre generado por el servidor; archivo en PET_PHOTOS_DIR',
   CONSTRAINT fk_mascota_cliente FOREIGN KEY (id_cliente) REFERENCES cliente (id_cliente)
     ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT ck_mascota_nombre CHECK (CHAR_LENGTH(TRIM(nombre)) > 0),
@@ -117,6 +118,7 @@ CREATE TABLE cita (
   id_cita INT AUTO_INCREMENT PRIMARY KEY,
   id_mascota INT NOT NULL,
   id_servicio INT NOT NULL,
+  adicionales_solicitados TEXT NULL,
   fecha DATETIME NOT NULL,
   estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
   precio_acordado DECIMAL(10,2) NULL,
@@ -138,6 +140,7 @@ CREATE TABLE pedido (
   estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
   total DECIMAL(12,2) NOT NULL DEFAULT 0.00,
   canal VARCHAR(20) NOT NULL DEFAULT 'WEB',
+  stock_descontado BOOLEAN NOT NULL DEFAULT FALSE,
   observaciones VARCHAR(500) NULL,
   CONSTRAINT fk_pedido_cliente FOREIGN KEY (id_cliente) REFERENCES cliente (id_cliente)
     ON DELETE RESTRICT ON UPDATE RESTRICT,
@@ -179,6 +182,8 @@ CREATE TABLE reclamo (
   descripcion TEXT NOT NULL,
   solicitud TEXT NOT NULL,
   estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
+  respuesta TEXT NULL,
+  fecha_respuesta DATETIME NULL,
   CONSTRAINT fk_reclamo_cliente FOREIGN KEY (id_cliente) REFERENCES cliente (id_cliente)
     ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT ck_reclamo_nombre CHECK (CHAR_LENGTH(TRIM(nombres)) > 0),
@@ -223,9 +228,22 @@ INSERT INTO servicio (nombre, descripcion, precio, imagen, tipo, destacado) VALU
 
 -- Correo de ejemplo: reemplazar por el del administrador real.
 -- Esta cuenta NO permite iniciar sesión: no tiene contraseña y está desactivada.
--- Antes de activarla, asignar un hash generado con PasswordEncoder en Java.
+-- Actívala con ADMIN_BOOTSTRAP_ENABLED y ADMIN_PASSWORD al primer arranque (ver README).
 INSERT INTO usuario (nombre, correo, password_hash, rol, activo) VALUES
   ('Administrador', 'admin@pelucascaninas.example', NULL, 'ADMIN', FALSE);
+
+CREATE TABLE IF NOT EXISTS auditoria_administrativa (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  id_administrador INT NOT NULL,
+  nombre_administrador VARCHAR(120) NOT NULL,
+  correo_administrador VARCHAR(120) NOT NULL,
+  modulo VARCHAR(40) NOT NULL,
+  accion VARCHAR(30) NOT NULL,
+  id_registro INT NOT NULL,
+  fecha DATETIME NOT NULL,
+  CONSTRAINT ck_auditoria_accion CHECK (accion IN ('CREAR','ACTUALIZAR','ELIMINAR','DESACTIVAR','CAMBIAR_CONTRASENA')),
+  INDEX ix_auditoria_actor_fecha (id_administrador, fecha)
+) ENGINE=InnoDB;
 
 COMMIT;
 

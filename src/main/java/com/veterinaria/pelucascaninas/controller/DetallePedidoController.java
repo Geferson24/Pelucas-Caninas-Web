@@ -93,6 +93,8 @@ public class DetallePedidoController {
             redirect.addFlashAttribute("exito", "Registro eliminado.");
         } catch (DataIntegrityViolationException ex) {
             redirect.addFlashAttribute("error", "No se pudo eliminar el detalle. Inténtalo de nuevo.");
+        } catch (IllegalArgumentException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
         }
         return "redirect:/admin/detalles-pedido";
     }

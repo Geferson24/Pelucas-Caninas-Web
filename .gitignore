@@ -1,4 +1,5 @@
 target/
+uploads/
 .vscode/*
 !.vscode/launch.json
 .idea/

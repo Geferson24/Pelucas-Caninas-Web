@@ -40,8 +40,9 @@ servicios por cita o registrar otra persona que reserva, deberá ampliarse el mo
 
 Los pedidos solo manejan productos, sin descuentos, envío ni cobros de servicios.
 El precio unitario del detalle conserva el importe de la venta. El subtotal es una
-columna generada; el futuro servicio de pedidos deberá actualizar el total y el
-stock dentro de una transacción. Las claves foráneas restringen la eliminación de
+columna generada; el servicio de detalles actualiza el total dentro de una
+transacción. Confirmar un pedido reserva stock; cancelarlo devuelve esa reserva
+una sola vez. El administrador también puede registrar ajustes desde productos. Las claves foráneas restringen la eliminación de
 registros relacionados; para productos y servicios con historial se usa INACTIVO.
 
 ## Datos incluidos
@@ -53,16 +54,39 @@ registros relacionados; para productos y servicios con historial se usa INACTIVO
 - Una cuenta ADMIN de ejemplo, desactivada y sin contraseña.
 
 El correo de ejemplo es `admin@pelucascaninas.example`. Se debe cambiar por el real.
-La columna password_hash no guarda contraseñas en texto plano. Al implementar
-Spring Security, se generará un hash mediante PasswordEncoder y se activará la
-cuenta. Una restricción impide activar una cuenta sin hash, aunque la validez del
-hash debe comprobarse en la aplicación. No hay credenciales de acceso funcionales.
+La columna `password_hash` no guarda contraseñas en texto plano. Spring Security
+verifica los hashes y Java genera BCrypt para las nuevas contraseñas. La cuenta
+inicial se activa mediante las variables de entorno documentadas en el
+[README del proyecto](../README.md#primer-administrador). No se distribuye una
+contraseña funcional en el SQL.
 
-## Alcance del tercer avance
+## Aplicación actual
 
-El CRUD administrativo puede comenzar por categoria_producto y producto. Los
-roles quedan almacenados, pero la base de datos por sí sola no protege las rutas
-del panel. Spring Security se incorporará en el cuarto avance. Este script no
-modifica los controladores ni conecta todavía el catálogo de Spring Boot a MySQL.
+Las diez tablas tienen entidades, repositorios, servicios, controladores y
+mantenimiento mediante Thymeleaf. `/admin/**` exige el rol ADMIN; los clientes
+acceden a su propia página `/mi-cuenta`. La seguridad se configura en Java y no
+requiere cambiar este esquema. Si ya tienes instalada la base, conserva sus datos
+sin volver a importar el SQL.
 
 Referencia de sintaxis: [MySQL — CHECK Constraints](https://dev.mysql.com/doc/refman/8.4/en/create-table-check-constraints.html).
+
+## Actualización para fotos de mascotas
+
+Si instalaste la base antes de esta función, ejecuta
+[`migrations/20261030_foto_mascota.sql`](migrations/20261030_foto_mascota.sql)
+antes de reiniciar Spring Boot. Solo agrega `mascota.foto VARCHAR(40) NULL` y no
+borra datos. Puede ejecutarse de nuevo sin duplicar la columna. Una instalación
+nueva con `pelucas_caninas.sql` actualizado ya incluye el campo.
+
+La columna almacena el nombre UUID de un JPEG. Las imágenes están en la carpeta
+configurada mediante `PET_PHOTOS_DIR`; deben respaldarse junto con la base.
+
+## Actualización para pedidos y respuestas
+
+Ejecuta `migrations/20261030_pedidos_reclamos.sql` antes de reiniciar una base
+anterior a esta función. Añade el indicador de reserva de stock y los campos de
+respuesta y fecha de respuesta del reclamo. No toca registros ni stock anteriores.
+Puede ejecutarse nuevamente sin duplicar columnas. El script inicial actualizado
+ya incluye estos campos. No vuelvas a importar el SQL inicial sobre una base usada.
+
+Para la bitácora administrativa ejecuta `migrations/20261031_auditoria_administrativa.sql` antes de reiniciar una base existente. Añade una tabla de solo lectura desde el panel; conserva los datos de las diez tablas del negocio.

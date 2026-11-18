@@ -48,7 +48,7 @@ public class ReclamoEntity {
     @NotNull
     @PastOrPresent
     @Column(nullable = false)
-    private LocalDateTime fecha = LocalDateTime.now();
+    private LocalDateTime fecha = LocalDateTime.now().withNano(0);
 
     @NotBlank
     @Pattern(regexp = "RECLAMO|QUEJA")
@@ -69,4 +69,12 @@ public class ReclamoEntity {
     @Pattern(regexp = "PENDIENTE|EN_PROCESO|ATENDIDO")
     @Column(nullable = false, length = 20)
     private String estado = "PENDIENTE";
+
+    @Size(max = 5000)
+    @Column(columnDefinition = "TEXT")
+    private String respuesta;
+
+    @PastOrPresent
+    @Column(name = "fecha_respuesta")
+    private LocalDateTime fechaRespuesta;
 }

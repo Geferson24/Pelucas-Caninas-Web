@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/head :: head('Mi cuenta - Pelucas Caninas', '/css/style-cuenta.css')}"></head>
+<body class="page"><div th:replace="~{fragments/navbar :: navbar}"></div><main class="account-page" aria-labelledby="account-title">
+<header th:replace="~{cuenta/fragments :: cabecera}"></header><nav th:replace="~{cuenta/fragments :: navegacion}"></nav><th:block th:replace="~{cuenta/fragments :: mensajes}"></th:block>
+<section class="account-panel"><p class="account-eyebrow">Demostración académica</p><h2 th:text="|Solicitud #${reclamo.id}|"></h2><p><span class="account-badge" th:text="${#strings.replace(reclamo.estado,'_',' ')}"></span></p><p class="account-hint" th:text="${#temporals.format(reclamo.fecha,'dd/MM/yyyy HH:mm')}"></p>
+<h3>Lo que nos contaste</h3><p class="account-long-text" th:text="${reclamo.descripcion}"></p><h3>Solución solicitada</h3><p class="account-long-text" th:text="${reclamo.solicitud}"></p>
+<div class="account-notice" th:if="${reclamo.respuesta != null}"><div><h3>Respuesta del administrador</h3><p class="account-long-text" th:text="${reclamo.respuesta}"></p><p class="account-hint" th:if="${reclamo.fechaRespuesta != null}" th:text="${#temporals.format(reclamo.fechaRespuesta,'dd/MM/yyyy HH:mm')}"></p></div></div>
+<p class="account-hint" th:if="${reclamo.respuesta == null}">Todavía no hay una respuesta. Aquí podrás consultar la atención de tu solicitud.</p><a class="account-button account-secondary" th:href="@{/mi-cuenta/reclamos}">Volver a mis reclamos</a></section></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

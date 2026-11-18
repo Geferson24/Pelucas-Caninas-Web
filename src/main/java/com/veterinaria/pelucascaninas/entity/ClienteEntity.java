@@ -19,7 +19,6 @@ public class ClienteEntity {
     @Column(name = "id_cliente")
     private Integer id;
 
-    // Un cliente presencial puede no tener cuenta de usuario.
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_usuario", unique = true)
     private UsuarioEntity usuario;
@@ -47,5 +46,5 @@ public class ClienteEntity {
     @NotNull
     @PastOrPresent
     @Column(name = "fecha_registro", nullable = false, updatable = false)
-    private LocalDateTime fechaRegistro = LocalDateTime.now();
+    private LocalDateTime fechaRegistro = LocalDateTime.now().withNano(0);
 }

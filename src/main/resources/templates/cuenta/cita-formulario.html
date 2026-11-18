@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Mi cuenta - Pelucas Caninas', '/css/style-cuenta.css')}"></head>
+  <body class="page">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <main class="account-page" aria-labelledby="account-title">
+      <header th:replace="~{cuenta/fragments :: cabecera}"></header>
+      <nav th:replace="~{cuenta/fragments :: navegacion}"></nav>
+      <th:block th:replace="~{cuenta/fragments :: mensajes}"></th:block>
+<section class="account-panel" aria-labelledby="appointment-title">
+  <p class="account-eyebrow">Mis citas</p><h2 id="appointment-title">Su próximo <em>cuidado.</em></h2>
+  <p class="account-muted">Elige una fecha y hora preferidas (hora de Perú). La solicitud quedará pendiente hasta que confirmemos la disponibilidad y el precio.</p>
+  <div class="account-notice" th:if="${#lists.isEmpty(mascotas)}"><p>Primero registra a la mascota que vendrá a su cita.</p><a class="account-button" th:href="@{/mi-cuenta/mascotas/nueva}">Registrar mascota</a></div>
+  <p class="account-message" th:if="${#lists.isEmpty(servicios) and #lists.isEmpty(adicionales)}">Por ahora no hay servicios disponibles. Contáctanos para ayudarte.</p>
+  <form class="account-form" th:unless="${#lists.isEmpty(mascotas) or #lists.isEmpty(servicios) and #lists.isEmpty(adicionales)}" th:action="@{/mi-cuenta/citas}" th:object="${formulario}" method="post">
+    <div th:replace="~{cuenta/fragments :: errores}"></div>
+    <div class="account-form-row">
+      <div class="account-field"><label for="idMascota">Mascota *</label><select th:field="*{idMascota}" th:errorclass="account-invalid" aria-describedby="idMascota-error" required><option value="">Selecciona tu mascota</option><option th:each="mascota : ${mascotas}" th:value="${mascota.id}" th:text="${mascota.nombre}"></option></select><span class="account-field-error" id="idMascota-error" th:errors="*{idMascota}"></span></div>
+      <div class="account-field"><label for="idServicio">Servicio principal *</label><select th:field="*{idServicio}" th:errorclass="account-invalid" aria-describedby="idServicio-error" required><option value="">Selecciona un servicio principal</option><option value="0" th:if="${!#lists.isEmpty(adicionales)}">Solo servicios adicionales</option><option th:each="servicio : ${servicios}" th:value="${servicio.id}" th:text="${servicio.nombre}"></option></select><span class="account-field-error" id="idServicio-error" th:errors="*{idServicio}"></span></div>
+    </div>
+    <fieldset class="account-additional" th:unless="${#lists.isEmpty(adicionales)}">
+      <legend>Cuidados adicionales (opcional)</legend>
+      <p class="account-hint">Puedes elegir varios. Si seleccionas «Solo servicios adicionales», marca al menos uno.</p>
+      <div class="account-additional-grid">
+        <label class="account-additional-option" th:each="adicional : ${adicionales}">
+          <input type="checkbox" th:field="*{idAdicionales}" th:value="${adicional.id}" aria-describedby="idAdicionales-error">
+          <span th:text="${adicional.nombre}"></span>
+        </label>
+      </div>
+      <span class="account-field-error" id="idAdicionales-error" th:errors="*{idAdicionales}"></span>
+    </fieldset>
+    <div class="account-field"><label for="fecha">Fecha y hora preferidas *</label><input type="datetime-local" th:field="*{fecha}" th:errorclass="account-invalid" aria-describedby="fecha-error" th:min="${#temporals.format(ahora, 'yyyy-MM-dd''T''HH:mm')}" required><span class="account-field-error" id="fecha-error" th:errors="*{fecha}"></span></div><div class="account-field"><label for="observaciones">¿Qué debemos tener en cuenta?</label><textarea th:field="*{observaciones}" rows="4" maxlength="500" th:errorclass="account-invalid" aria-describedby="observaciones-error"></textarea><span class="account-field-error" id="observaciones-error" th:errors="*{observaciones}"></span></div>
+    <div class="account-actions"><button class="account-button" type="submit">Enviar solicitud</button><a class="account-button account-secondary" th:href="@{/mi-cuenta/citas}">Cancelar</a></div>
+  </form>
+</section>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+  </body>
+</html>

@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CitaService {
+    private final AuditoriaService auditoria;
     private final CitaRepository repository;
     private final MascotaRepository mascotas;
     private final ServicioRepository servicios;
@@ -49,6 +50,7 @@ public class CitaService {
         registro.setObservaciones(form.getObservaciones() == null || form.getObservaciones().isBlank() ? null : form.getObservaciones().trim());
 
         repository.saveAndFlush(registro);
+        auditoria.registrar("citas", id == null ? "CREAR" : "ACTUALIZAR", registro.getId());
 
     }
 
@@ -56,6 +58,7 @@ public class CitaService {
     public void eliminar(Integer id) {
         repository.delete(buscar(id));
         repository.flush();
+        auditoria.registrar("citas", "ELIMINAR", id);
     }
 
 }

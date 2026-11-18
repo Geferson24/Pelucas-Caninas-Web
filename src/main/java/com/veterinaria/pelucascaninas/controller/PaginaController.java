@@ -52,11 +52,6 @@ public class PaginaController {
         return "contacto";
     }
 
-    @GetMapping("/libro-reclamaciones")
-    public String libro() {
-        return "libro";
-    }
-
     @GetMapping("/politica-privacidad")
     public String politica() {
         return "politica-privacidad";

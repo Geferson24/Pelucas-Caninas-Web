@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('405 - Pelucas Caninas', '/css/style-error.css')}"></head>
+  <body class="page">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <main class="error-page" aria-labelledby="error-title">
+      <div class="error-page__visual" aria-hidden="true">
+        <span class="error-code">405</span>
+        <img th:src="@{/img/perritos.png}" alt="" width="220" height="220">
+      </div>
+      <div class="error-page__copy">
+        <p class="error-page__eyebrow">Volvamos al camino</p>
+        <h1 id="error-title">Esta acción necesita su formulario</h1>
+        <p class="error-page__description">Vuelve a tu cuenta y utiliza el botón correspondiente para realizar esta acción.</p>
+        <div class="error-page__actions">
+          <a class="button" th:href="@{/}">Volver al inicio</a>
+          <a class="button button--outline" th:href="@{/mi-cuenta}">Ir a mi cuenta</a>
+        </div>
+      </div>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+  </body>
+</html>

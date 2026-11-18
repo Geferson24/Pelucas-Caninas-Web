@@ -1,0 +1,76 @@
+.login--registro {
+  width: min(100% - 3rem, 1240px);
+  grid-template-columns: minmax(300px, 0.75fr) minmax(0, 1.25fr);
+}
+
+.login--registro .login__content {
+  min-width: 0;
+  padding: clamp(2rem, 4vw, 3.5rem);
+}
+
+.registro-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.registro-form .login-field {
+  min-width: 0;
+}
+
+.registro-form .login-field > label {
+  font-weight: 700;
+}
+
+.registro-optional {
+  font-weight: 400;
+}
+
+.registro-form .login-submit,
+.registro-help,
+.registro-errors {
+  grid-column: 1 / -1;
+}
+
+.registro-help {
+  margin: 0;
+  color: color-mix(in srgb, var(--color-ink) 70%, transparent);
+  font-size: 0.85rem;
+}
+
+.registro-errors {
+  padding: 1rem;
+  border: 1px solid var(--color-terracotta);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--color-terracotta) 8%, var(--color-paper));
+  overflow-wrap: anywhere;
+}
+
+.registro-errors ul {
+  margin: 0.7rem 0;
+  padding-left: 1.2rem;
+}
+
+.registro-form input[aria-invalid="true"] {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 1px;
+}
+
+@media (max-width: 900px) {
+  .login--registro {
+    width: min(100% - 2rem, 680px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login--registro .login__visual {
+    min-height: 350px;
+  }
+}
+
+@media (max-width: 600px) {
+  .registro-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login--registro .login__content {
+    padding: 2.5rem 1.4rem;
+  }
+}

@@ -27,7 +27,7 @@
             detalle para que salga guapo, limpio y moviendo la cola.
           </p>
           <div class="hero-actions">
-            <a class="button btn-reserva" href="#reserva">
+            <a th:attr="data-reserva-cuenta=${sesionIniciada and !sesionAdmin}" class="button btn-reserva" th:href="${sesionIniciada and !sesionAdmin} ? @{/mi-cuenta/citas/nueva} : @{/#reserva}">
               Reservar su cita
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <path
@@ -383,7 +383,7 @@
               <div>
                 <h3>Agenda tu cita</h3>
                 <p>Reserva el baño o corte de tu mascota.</p>
-                <a class="btn-reserva" href="#reserva" rel="noreferrer">
+                <a th:attr="data-reserva-cuenta=${sesionIniciada and !sesionAdmin}" class="btn-reserva" th:href="${sesionIniciada and !sesionAdmin} ? @{/mi-cuenta/citas/nueva} : @{/#reserva}" rel="noreferrer">
                   Agendar cita
                   <svg viewBox="0 0 20 20" aria-hidden="true">
                     <path

@@ -41,8 +41,7 @@
             <tr th:each="registro : ${registros}">
               <td th:text="${registro.id}">
               </td>
-              <td th:text="${registro.cliente.nombres + ' ' + (registro.cliente.apellidos ?: '')}">
-              </td>
+              <td><span th:text="${registro.cliente.nombres + ' ' + (registro.cliente.apellidos ?: '')}"></span><small class="admin-description" th:text="${registro.cliente.telefono}"></small></td>
               <td th:text="${#temporals.format(registro.fecha, 'dd/MM/yyyy HH:mm:ss')}">
               </td>
               <td th:text="${registro.estado}">

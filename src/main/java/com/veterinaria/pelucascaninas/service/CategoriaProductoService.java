@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CategoriaProductoService {
+    private final AuditoriaService auditoria;
     private final CategoriaProductoRepository repository;
     private final ProductoRepository productos;
 
@@ -57,6 +58,7 @@ public class CategoriaProductoService {
         categoria.setCodigo(form.getCodigo().trim());
         categoria.setDescripcion(form.getDescripcion());
         repository.saveAndFlush(categoria);
+        auditoria.registrar("categorias", id == null ? "CREAR" : "ACTUALIZAR", categoria.getId());
     }
 
     @Transactional
@@ -67,5 +69,6 @@ public class CategoriaProductoService {
         }
         repository.delete(categoria);
         repository.flush();
+        auditoria.registrar("categorias", "ELIMINAR", id);
     }
 }

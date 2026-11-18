@@ -43,6 +43,8 @@ section {
   flex-wrap: nowrap;
 }
 
+.site-header .nav__account { display: none; }
+
 .site-header .brand {
   flex-shrink: 0;
 }
@@ -347,6 +349,8 @@ body.page .cart-panel .cart-whatsapp {
     width: 80px;
     height: 60px;
   }
+
+  .site-header .nav__account { display: block; }
 
   .site-header .nav.is-open {
     display: flex;
@@ -707,3 +711,13 @@ main {
     animation: none;
   }
 }
+
+.claims-feedback { padding: 20px 24px; margin: 24px 0; border: 1px solid var(--color-line); border-radius: 20px; background: var(--color-sage-light); color: var(--color-forest); }
+.claims-feedback a { text-decoration: underline; }
+.claims-feedback ul { list-style: disc; padding-left: 20px; }
+.claims-invalid, .claims-field-error { color: #a43f2c; }
+.page[data-theme="dark"] :is(.claims-invalid, .claims-field-error) { color: #ffb39c; }
+.claims-field-error { font-size: 14px; }
+.claim-field select { width: 100%; padding: 14px; border: 1px solid var(--color-line); border-radius: 12px; color: var(--color-ink); background: var(--color-paper); }
+
+.cart-request-note { margin: 12px 0; font-size: 14px; line-height: 1.6; }

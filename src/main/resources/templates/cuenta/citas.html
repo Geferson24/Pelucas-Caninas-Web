@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Mi cuenta - Pelucas Caninas', '/css/style-cuenta.css')}"></head>
+  <body class="page">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <main class="account-page" aria-labelledby="account-title">
+      <header th:replace="~{cuenta/fragments :: cabecera}"></header>
+      <nav th:replace="~{cuenta/fragments :: navegacion}"></nav>
+      <th:block th:replace="~{cuenta/fragments :: mensajes}"></th:block>
+<header class="account-section-heading"><div><p class="account-eyebrow">Un momento para su bienestar</p><h2>Mis <em>citas.</em></h2><p class="account-muted">Consulta tus solicitudes y el historial de atención. Horarios de Perú.</p></div><a class="account-button" th:href="@{/mi-cuenta/citas/nueva}">+ Solicitar cita</a></header>
+  <p class="account-hint">Puedes cancelar solicitudes pendientes antes de su fecha. Para modificar una cita confirmada, <a class="account-text-link" th:href="@{/contacto}">contáctanos</a>.</p>
+  <section class="account-panel account-empty" th:if="${#lists.isEmpty(citas)}" aria-label="Sin citas">
+    <span class="account-icon"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span><h3>Tenemos un lugar para ellos.</h3><p>Aún no tienes citas. Registra a tu mascota y solicita su próximo cuidado.</p>
+  </section>
+  <div class="account-table-wrap" th:unless="${#lists.isEmpty(citas)}" role="region" aria-label="Historial de tus citas" tabindex="0">
+    <table class="account-table"><caption class="visually-hidden">Solicitudes e historial de citas de tus mascotas</caption>
+      <thead><tr><th scope="col">Mascota y servicio</th><th scope="col">Fecha y hora</th><th scope="col">Estado</th><th scope="col">Precio acordado</th><th scope="col">Acciones</th></tr></thead>
+      <tbody><tr th:each="cita : ${citas}">
+        <td><strong th:text="${cita.mascota.nombre}"></strong><span class="account-table-detail" th:text="${cita.servicio.nombre}"></span><span class="account-table-detail account-multiline" th:if="${cita.adicionalesSolicitados}" th:text="${cita.adicionalesSolicitados}"></span><span class="account-table-detail" th:if="${cita.observaciones}" th:text="${cita.observaciones}"></span></td>
+        <td class="account-nowrap" th:text="${#temporals.format(cita.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+        <td><span class="account-badge" th:classappend="${cita.estado == 'CANCELADA' ? 'account-badge-muted' : ''}" th:text="${#strings.replace(cita.estado, '_', ' ')}"></span></td>
+        <td><span th:if="${cita.precioAcordado != null}" th:text="|S/ ${#numbers.formatDecimal(cita.precioAcordado, 1, 2)}|"></span><span class="account-muted" th:if="${cita.precioAcordado == null}">Por confirmar</span></td>
+        <td><form th:if="${cita.estado == 'PENDIENTE' and cita.fecha.isAfter(ahora)}" th:action="@{/mi-cuenta/citas/{id}/cancelar(id=${cita.id})}" method="post"><button class="account-text-link account-cancel" type="submit" th:attr="aria-label=|Cancelar solicitud de ${cita.mascota.nombre} del ${#temporals.format(cita.fecha, 'dd/MM/yyyy HH:mm')}|">Cancelar solicitud</button></form><span class="account-muted" th:unless="${cita.estado == 'PENDIENTE' and cita.fecha.isAfter(ahora)}">—</span></td>
+      </tr></tbody>
+    </table>
+  </div>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+  </body>
+</html>

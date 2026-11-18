@@ -49,4 +49,7 @@ public class ReclamoFormulario {
     @NotBlank(message = "Selecciona una opción.")
     @Pattern(regexp = "PENDIENTE|EN_PROCESO|ATENDIDO", message = "Selecciona una opción válida.")
     private String estado = "PENDIENTE";
+
+    @Size(max = 5000, message = "La respuesta admite hasta 5000 caracteres.")
+    private String respuesta;
 }

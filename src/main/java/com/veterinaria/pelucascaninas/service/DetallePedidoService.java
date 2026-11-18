@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DetallePedidoService {
+    private final AuditoriaService auditoria;
     private final DetallePedidoRepository repository;
     private final PedidoRepository pedidos;
     private final ProductoRepository productos;
@@ -42,8 +43,12 @@ public class DetallePedidoService {
         var ids = new java.util.TreeSet<Integer>();
         ids.add(form.getIdPedido());
         if (anterior != null) ids.add(anterior);
-        for (Integer pedidoId : ids) pedidos.bloquearPorId(pedidoId)
-                .orElseThrow(() -> new FormularioInvalidoException("idPedido", "El pedido ya no existe."));
+        for (Integer pedidoId : ids) {
+            var pedido = pedidos.bloquearPorId(pedidoId)
+                    .orElseThrow(() -> new FormularioInvalidoException("idPedido", "El pedido ya no existe."));
+            if (!"PENDIENTE".equals(pedido.getEstado()))
+                throw new FormularioInvalidoException("idPedido", "Solo puedes modificar productos de un pedido pendiente.");
+        }
         if (repository.existsByPedidoIdAndProductoIdAndIdNot(form.getIdPedido(), form.getIdProducto(), id == null ? 0 : id))
             throw new FormularioInvalidoException("idProducto", "El pedido ya contiene este producto. Edita el detalle existente.");
 
@@ -54,16 +59,20 @@ public class DetallePedidoService {
 
         repository.saveAndFlush(registro);
         for (Integer pedidoId : ids) actualizarTotal(pedidoId);
+        auditoria.registrar("detalles-pedido", id == null ? "CREAR" : "ACTUALIZAR", registro.getId());
     }
 
     @Transactional
     public void eliminar(Integer id) {
         var registro = repository.bloquearPorId(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         Integer pedidoId = registro.getPedido().getId();
-        pedidos.bloquearPorId(pedidoId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var pedido = pedidos.bloquearPorId(pedidoId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (!"PENDIENTE".equals(pedido.getEstado()))
+            throw new IllegalArgumentException("Solo puedes eliminar detalles de un pedido pendiente.");
         repository.delete(registro);
         repository.flush();
         actualizarTotal(pedidoId);
+        auditoria.registrar("detalles-pedido", "ELIMINAR", id);
     }
 
     public List<DetallePedidoEntity> listarPorPedido(Integer id) {

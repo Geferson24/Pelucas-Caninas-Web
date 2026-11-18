@@ -48,6 +48,7 @@
           <span id="idServicio-error" class="admin-field-error" th:errors="*{idServicio}">
           </span>
         </div>
+        <div class="admin-field" th:if="${registro != null and registro.adicionalesSolicitados != null}"><span>Adicionales solicitados</span><p class="cita-adicionales" th:text="${registro.adicionalesSolicitados}"></p></div>
         <div class="admin-field">
           <label for="fecha">Fecha y hora *</label>
           <input type="datetime-local" th:field="*{fecha}" th:errorclass="admin-invalid" aria-describedby="fecha-error" step="1" required>

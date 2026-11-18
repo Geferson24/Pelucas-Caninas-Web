@@ -28,7 +28,7 @@ public class PedidoEntity {
     @NotNull
     @PastOrPresent
     @Column(nullable = false)
-    private LocalDateTime fecha = LocalDateTime.now();
+    private LocalDateTime fecha = LocalDateTime.now().withNano(0);
 
     @NotBlank
     @Pattern(regexp = "PENDIENTE|CONFIRMADO|ENTREGADO|CANCELADO")
@@ -49,4 +49,7 @@ public class PedidoEntity {
     @Size(max = 500)
     @Column(length = 500)
     private String observaciones;
+
+    @Column(name = "stock_descontado", nullable = false)
+    private boolean stockDescontado;
 }

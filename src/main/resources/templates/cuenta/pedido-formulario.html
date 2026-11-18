@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/head :: head('Mi cuenta - Pelucas Caninas', '/css/style-cuenta.css')}"></head>
+<body class="page"><div th:replace="~{fragments/navbar :: navbar}"></div><main class="account-page" aria-labelledby="account-title">
+<header th:replace="~{cuenta/fragments :: cabecera}"></header><nav th:replace="~{cuenta/fragments :: navegacion}"></nav><th:block th:replace="~{cuenta/fragments :: mensajes}"></th:block>
+<section class="account-panel"><p class="account-eyebrow">Una solicitud, sin cobros en línea</p><h2>Revisa tu <em>pedido.</em></h2>
+<p class="account-hint">Estos son los precios actuales de los productos seleccionados. El stock se reserva cuando el administrador confirma el pedido. Coordinaremos el pago y la entrega por WhatsApp.</p>
+<div th:if="${borrador != null}">
+<div class="account-table-wrap" role="region" aria-label="Productos del pedido" tabindex="0"><table class="account-table"><thead><tr><th scope="col">Producto</th><th scope="col">Cantidad</th><th scope="col">Precio</th><th scope="col">Subtotal</th></tr></thead><tbody><tr th:each="linea : ${borrador.lineas()}"><td th:text="${linea.nombre()}"></td><td th:text="${linea.cantidad()}"></td><td th:text="|S/ ${#numbers.formatDecimal(linea.precio(),1,'NONE',2,'POINT')}|"></td><td th:text="|S/ ${#numbers.formatDecimal(linea.importe(),1,'NONE',2,'POINT')}|"></td></tr></tbody></table></div>
+<p class="account-order-total" th:text="|Total: S/ ${#numbers.formatDecimal(borrador.total(),1,'NONE',2,'POINT')}|"></p>
+<p><strong>Datos de contacto:</strong> <span th:text="${contacto.nombres}"></span> · <span th:text="${contacto.telefono}"></span> · <span th:text="${contacto.correo}"></span></p>
+<p>Confirma que tus datos de contacto están actualizados en <a class="account-text-link" th:href="@{/mi-cuenta/perfil}">Mi perfil</a> antes de enviar.</p>
+<form class="account-form" th:action="@{/mi-cuenta/pedidos}" th:object="${formulario}" method="post"><div th:replace="~{cuenta/fragments :: errores}"></div><input type="hidden" th:field="*{token}"><div class="account-field"><label for="observaciones">Observaciones (opcional)</label><textarea th:field="*{observaciones}" maxlength="500" rows="3" aria-describedby="observaciones-error"></textarea><span class="account-field-error" id="observaciones-error" th:errors="*{observaciones}"></span></div>
+<div class="account-actions"><button class="account-button" type="submit">Enviar pedido</button><a class="account-button account-secondary" th:href="@{/mi-cuenta/pedidos/nuevo(productos=${borrador.carrito()})}">Actualizar resumen</a></div></form></div>
+<a class="account-text-link" th:href="@{/productos}">Volver al catálogo ↗</a></section></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

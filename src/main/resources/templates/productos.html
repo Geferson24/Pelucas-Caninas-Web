@@ -114,7 +114,7 @@
           <article
             class="product-card tarjeta"
             th:each="producto : ${productos}"
-            th:attr="data-categoria=${producto.categoria},data-img=@{${producto.imagen}},data-nombre=${producto.nombre},data-precio=${producto.precio}"
+            th:attr="data-id=${producto.id},data-categoria=${producto.categoria},data-img=@{${producto.imagen}},data-nombre=${producto.nombre},data-precio=${producto.precio}"
           >
             <div class="product-card__media">
               <img

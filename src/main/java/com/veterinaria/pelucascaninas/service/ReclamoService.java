@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ReclamoService {
+    private final AuditoriaService auditoria;
     private final ReclamoRepository repository;
     private final ClienteRepository clientes;
 
@@ -37,6 +38,7 @@ public class ReclamoService {
         form.setDescripcion(registro.getDescripcion());
         form.setSolicitud(registro.getSolicitud());
         form.setEstado(registro.getEstado());
+        form.setRespuesta(registro.getRespuesta());
         return form;
     }
 
@@ -53,9 +55,16 @@ public class ReclamoService {
         registro.setTipo(form.getTipo());
         registro.setDescripcion(form.getDescripcion().trim());
         registro.setSolicitud(form.getSolicitud().trim());
+        String respuesta = form.getRespuesta() == null || form.getRespuesta().isBlank() ? null : form.getRespuesta().trim();
+        if ("ATENDIDO".equals(form.getEstado()) && respuesta == null)
+            throw new FormularioInvalidoException("respuesta", "Escribe una respuesta antes de marcar el reclamo como atendido.");
+        if (!java.util.Objects.equals(respuesta, registro.getRespuesta()))
+            registro.setFechaRespuesta(respuesta == null ? null : java.time.LocalDateTime.now().withNano(0));
+        registro.setRespuesta(respuesta);
         registro.setEstado(form.getEstado());
 
         repository.saveAndFlush(registro);
+        auditoria.registrar("reclamos", id == null ? "CREAR" : "ACTUALIZAR", registro.getId());
 
     }
 
@@ -63,6 +72,7 @@ public class ReclamoService {
     public void eliminar(Integer id) {
         repository.delete(buscar(id));
         repository.flush();
+        auditoria.registrar("reclamos", "ELIMINAR", id);
     }
 
 }

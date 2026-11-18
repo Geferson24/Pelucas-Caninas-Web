@@ -97,6 +97,8 @@
           <span id="estado-error" class="admin-field-error" th:errors="*{estado}">
           </span>
         </div>
+        <div class="admin-field"><label for="respuesta">Respuesta al cliente</label><textarea th:field="*{respuesta}" th:errorclass="admin-invalid" maxlength="5000" rows="5" aria-describedby="respuesta-error"></textarea><span id="respuesta-error" class="admin-field-error" th:errors="*{respuesta}"></span><small>Obligatoria para marcar la solicitud como atendida.</small></div>
+        <p class="admin-description" th:if="${registro != null and registro.fechaRespuesta != null}">Última respuesta: <span th:text="${#temporals.format(registro.fechaRespuesta,'dd/MM/yyyy HH:mm')}"></span></p>
         <div class="admin-actions">
           <button class="admin-button" type="submit">Guardar reclamo</button>
           <a class="admin-button admin-secondary" th:href="@{/admin/reclamos}">Cancelar</a>

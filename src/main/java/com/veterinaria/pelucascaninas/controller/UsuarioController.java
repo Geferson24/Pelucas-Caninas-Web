@@ -2,6 +2,8 @@ package com.veterinaria.pelucascaninas.controller;
 
 import com.veterinaria.pelucascaninas.dto.UsuarioFormulario;
 import com.veterinaria.pelucascaninas.service.*;
+import com.veterinaria.pelucascaninas.security.UsuarioAutenticado;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -19,8 +21,10 @@ public class UsuarioController {
 
 
     @ModelAttribute
-    public void seccion(Model model) {
+    public void seccion(Model model, @AuthenticationPrincipal UsuarioAutenticado sesion) {
         model.addAttribute("seccionAdmin", "usuarios");
+        model.addAttribute("usuarioSesionId", sesion.getId());
+        model.addAttribute("totalAdminsActivos", service.contarAdministradoresActivos());
     }
 
     @GetMapping
@@ -49,9 +53,17 @@ public class UsuarioController {
 
     @PostMapping("/{id}")
     public String actualizar(@PathVariable Integer id, @Valid @ModelAttribute("formulario") UsuarioFormulario form,
-            BindingResult errors, Model model, RedirectAttributes redirect) {
+            BindingResult errors, Model model, RedirectAttributes redirect,
+            org.springframework.security.core.Authentication auth,
+            jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) {
         service.buscar(id);
-        return guardar(id, form, errors, model, redirect);
+        String destino = guardar(id, form, errors, model, redirect);
+        if (destino.equals("redirect:/admin/usuarios") && id.equals(model.getAttribute("usuarioSesionId"))
+                && form.getContrasena() != null && !form.getContrasena().isEmpty()) {
+            new org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler().logout(request, response, auth);
+            return "redirect:/login?claveActualizada";
+        }
+        return destino;
     }
 
     private String guardar(Integer id, UsuarioFormulario form, BindingResult errors,
@@ -73,7 +85,13 @@ public class UsuarioController {
     private String formulario(Integer id, Model model) {
         model.addAttribute("tituloFormulario", id == null ? "Nuevo usuario" : "Editar usuario");
         model.addAttribute("accion", id == null ? "/admin/usuarios" : "/admin/usuarios/" + id);
-        if (id != null) model.addAttribute("registro", service.buscar(id));
+        if (id != null) {
+            var registro = service.buscar(id);
+            model.addAttribute("registro", registro);
+            model.addAttribute("accesoProtegido", id.equals(model.getAttribute("usuarioSesionId"))
+                    || ("ADMIN".equals(registro.getRol()) && registro.isActivo()
+                    && Long.valueOf(1).equals(model.getAttribute("totalAdminsActivos"))));
+        } else model.addAttribute("accesoProtegido", false);
 
         return "admin/usuarios/formulario";
     }
@@ -81,10 +99,13 @@ public class UsuarioController {
     @PostMapping("/{id}/eliminar")
     public String eliminar(@PathVariable Integer id, RedirectAttributes redirect) {
         try {
-            service.eliminar(id);
-            redirect.addFlashAttribute("exito", "Registro eliminado.");
+            boolean eliminado = service.eliminar(id);
+            redirect.addFlashAttribute("exito", eliminado ? "Registro eliminado."
+                    : "Cuenta desactivada. Se conservan sus citas, pedidos, reclamos y su vinculación con el cliente.");
+        } catch (FormularioInvalidoException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
         } catch (DataIntegrityViolationException ex) {
-            redirect.addFlashAttribute("error", "No se puede eliminar el usuario porque está asociado a un cliente. Desvincula primero la cuenta o desactívala.");
+            redirect.addFlashAttribute("error", "No se puede eliminar el usuario porque está asociado a un cliente. Puedes desactivar la cuenta para conservar sus datos.");
         }
         return "redirect:/admin/usuarios";
     }

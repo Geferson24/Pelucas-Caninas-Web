@@ -30,7 +30,7 @@ public class UsuarioEntity {
     @Column(nullable = false, unique = true, length = 120)
     private String correo;
 
-    // Se admite null para las cuentas desactivadas del tercer avance.
+    // Una cuenta sin contraseña solo puede permanecer desactivada.
     @Size(max = 255)
     @Pattern(regexp = "[\\x21-\\x7E]+")
     @Column(name = "password_hash", length = 255)
@@ -47,7 +47,7 @@ public class UsuarioEntity {
     @NotNull
     @PastOrPresent
     @Column(name = "fecha_registro", nullable = false, updatable = false)
-    private LocalDateTime fechaRegistro = LocalDateTime.now();
+    private LocalDateTime fechaRegistro = LocalDateTime.now().withNano(0);
 
     @Transient
     @AssertTrue(message = "Una cuenta activa debe tener un hash de contraseña.")

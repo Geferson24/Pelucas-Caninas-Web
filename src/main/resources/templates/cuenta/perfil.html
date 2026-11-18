@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Mi cuenta - Pelucas Caninas', '/css/style-cuenta.css')}"></head>
+  <body class="page">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <main class="account-page" aria-labelledby="account-title">
+      <header th:replace="~{cuenta/fragments :: cabecera}"></header>
+      <nav th:replace="~{cuenta/fragments :: navegacion}"></nav>
+      <th:block th:replace="~{cuenta/fragments :: mensajes}"></th:block>
+<section class="account-panel" aria-labelledby="profile-title">
+  <p class="account-eyebrow">Siempre cerca</p><h2 id="profile-title">Mi <em>perfil.</em></h2>
+  <p class="account-muted">Mantén tus datos de contacto al día. Los campos con * son obligatorios.</p>
+  <form class="account-form" th:action="@{/mi-cuenta/perfil}" th:object="${formulario}" method="post">
+    <div th:replace="~{cuenta/fragments :: errores}"></div>
+    <div class="account-form-row"><div class="account-field"><label for="nombres">Nombres *</label><input type="text" th:field="*{nombres}" th:errorclass="account-invalid" aria-describedby="nombres-error" maxlength="80" autocomplete="given-name" required><span class="account-field-error" id="nombres-error" th:errors="*{nombres}"></span></div><div class="account-field"><label for="apellidos">Apellidos</label><input type="text" th:field="*{apellidos}" th:errorclass="account-invalid" aria-describedby="apellidos-error" maxlength="80" autocomplete="family-name"><span class="account-field-error" id="apellidos-error" th:errors="*{apellidos}"></span></div></div>
+    <div class="account-form-row"><div class="account-field"><label for="telefono">Teléfono *</label><input type="tel" th:field="*{telefono}" th:errorclass="account-invalid" aria-describedby="telefono-error" maxlength="20" autocomplete="tel" required><span class="account-field-error" id="telefono-error" th:errors="*{telefono}"></span></div><div class="account-field"><label for="correo">Correo de contacto</label><input type="email" th:field="*{correo}" th:errorclass="account-invalid" aria-describedby="correo-error" maxlength="120" autocomplete="email"><span class="account-field-error" id="correo-error" th:errors="*{correo}"></span></div></div>
+    <p class="account-hint">Tu correo de acceso es <strong th:text="${correoCuenta}"></strong>. Cambiar el correo de contacto no modifica tus credenciales de inicio de sesión.</p>
+    <div class="account-actions"><button class="account-button" type="submit">Guardar mi perfil</button><a class="account-button account-secondary" th:href="@{/mi-cuenta}">Volver al resumen</a></div>
+  </form>
+</section>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+  </body>
+</html>

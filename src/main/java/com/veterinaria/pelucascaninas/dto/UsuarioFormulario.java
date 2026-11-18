@@ -20,6 +20,14 @@ public class UsuarioFormulario {
     @Pattern(regexp = "^$|(?s:(?=.*\\S).{8,128})", message = "Usa entre 8 y 128 caracteres y evita una contraseña de solo espacios.")
     private String contrasena = "";
 
+    @Size(max = 128, message = "La contraseña actual admite hasta 128 caracteres.")
+    private String contrasenaActual = "";
+
+    @AssertTrue(message = "La contraseña admite hasta 72 bytes; las tildes y otros caracteres pueden ocupar más de un byte.")
+    public boolean isContrasenaCompatible() {
+        return contrasena == null || contrasena.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 72;
+    }
+
     @NotBlank(message = "Selecciona una opción.")
     @Pattern(regexp = "CLIENTE|ADMIN", message = "Selecciona una opción válida.")
     private String rol = "CLIENTE";

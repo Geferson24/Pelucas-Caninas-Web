@@ -14,8 +14,10 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class MascotaService {
+    private final AuditoriaService auditoria;
     private final MascotaRepository repository;
     private final ClienteRepository clientes;
+    private final FotoMascotaService fotos;
 
     public List<MascotaEntity> listar() { return repository.findAllByOrderByIdDesc(); }
     public long contar() { return repository.count(); }
@@ -23,6 +25,8 @@ public class MascotaService {
     public MascotaEntity buscar(Integer id) {
         return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
+
+    public byte[] foto(Integer id) { return fotos.leer(buscar(id).getFoto()); }
 
     public MascotaFormulario formulario(Integer id) {
         var registro = buscar(id);
@@ -47,14 +51,21 @@ public class MascotaService {
         registro.setFechaNacimiento(form.getFechaNacimiento());
         registro.setObservaciones(form.getObservaciones() == null || form.getObservaciones().isBlank() ? null : form.getObservaciones().trim());
 
+        if (form.getFoto() != null && (!form.getFoto().isEmpty()
+                || (form.getFoto().getOriginalFilename() != null && !form.getFoto().getOriginalFilename().isBlank())))
+            registro.setFoto(fotos.guardar(form.getFoto(), registro.getFoto()));
         repository.saveAndFlush(registro);
+        auditoria.registrar("mascotas", id == null ? "CREAR" : "ACTUALIZAR", registro.getId());
 
     }
 
     @Transactional
     public void eliminar(Integer id) {
-        repository.delete(buscar(id));
+        var mascota = buscar(id);
+        repository.delete(mascota);
         repository.flush();
+        fotos.eliminarAlConfirmar(mascota.getFoto());
+        auditoria.registrar("mascotas", "ELIMINAR", id);
     }
 
 }

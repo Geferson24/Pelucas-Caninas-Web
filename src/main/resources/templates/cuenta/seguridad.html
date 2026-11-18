@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head
+    th:replace="~{fragments/head :: head('Mi cuenta - Pelucas Caninas', '/css/style-cuenta.css')}"
+  ></head>
+  <body class="page">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <main class="account-page" aria-labelledby="account-title">
+      <header th:replace="~{cuenta/fragments :: cabecera}"></header>
+      <nav th:replace="~{cuenta/fragments :: navegacion}"></nav>
+      <th:block th:replace="~{cuenta/fragments :: mensajes}"></th:block>
+      <section class="account-panel" aria-labelledby="security-title">
+        <p class="account-eyebrow">Seguridad</p>
+        <h2 id="security-title">Cambia tu <em>contraseña.</em></h2>
+        <p class="account-muted">
+          Escribe tu contraseña actual para confirmar el cambio. Después tendrás
+          que iniciar sesión de nuevo.
+        </p>
+        <form
+          class="account-form"
+          th:action="@{/mi-cuenta/seguridad}"
+          th:object="${formulario}"
+          method="post"
+        >
+          <div th:replace="~{cuenta/fragments :: errores}"></div>
+          <div class="account-field">
+            <label for="actual">Contraseña actual *</label
+            ><input
+              id="actual"
+              name="actual"
+              type="password"
+              autocomplete="current-password"
+              maxlength="128"
+              required
+            />
+          </div>
+          <div class="account-form-row">
+            <div class="account-field">
+              <label for="nueva">Nueva contraseña *</label
+              ><input
+                id="nueva"
+                name="nueva"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                maxlength="72"
+                required
+              />
+            </div>
+            <div class="account-field">
+              <label for="confirmacion">Confirmar nueva contraseña *</label
+              ><input
+                id="confirmacion"
+                name="confirmacion"
+                type="password"
+                autocomplete="new-password"
+                maxlength="72"
+                required
+              />
+            </div>
+          </div>
+          <p class="account-hint">Usa al menos 8 caracteres.</p>
+          <div class="account-actions">
+            <button class="account-button" type="submit">
+              Cambiar contraseña</button
+            ><a class="account-button account-secondary" th:href="@{/mi-cuenta}"
+              >Cancelar</a
+            >
+          </div>
+        </form>
+      </section>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+  </body>
+</html>

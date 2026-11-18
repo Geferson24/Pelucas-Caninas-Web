@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <header class="account-top" th:fragment="cabecera">
+    <div>
+      <p class="account-eyebrow">Un espacio para ti y tu mascota</p>
+      <h1 id="account-title">Hola, <em th:text="${nombreCuenta}">familia</em></h1>
+      <p class="account-email"><span class="account-badge">Cliente</span> <span th:text="${correoCuenta}"></span></p>
+    </div>
+    <form th:action="@{/logout}" method="post"><button class="account-button account-secondary" type="submit"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Cerrar sesión</button></form>
+  </header>
+  <nav class="account-nav" aria-label="Mi cuenta" th:fragment="navegacion">
+    <a th:href="@{/mi-cuenta}" th:attr="aria-current=${seccionCuenta == 'resumen' ? 'page' : null}">Resumen</a>
+    <a th:href="@{/mi-cuenta/perfil}" th:attr="aria-current=${seccionCuenta == 'perfil' ? 'page' : null}">Mi perfil</a>
+    <a th:href="@{/mi-cuenta/mascotas}" th:attr="aria-current=${seccionCuenta == 'mascotas' ? 'page' : null}">Mis mascotas</a>
+    <a th:href="@{/mi-cuenta/citas}" th:attr="aria-current=${seccionCuenta == 'citas' ? 'page' : null}">Mis citas</a>
+    <a th:href="@{/mi-cuenta/pedidos}" th:attr="aria-current=${seccionCuenta == 'pedidos' ? 'page' : null}">Mis pedidos</a>
+    <a th:href="@{/mi-cuenta/reclamos}" th:attr="aria-current=${seccionCuenta == 'reclamos' ? 'page' : null}">Mis reclamos</a>
+    <a th:href="@{/mi-cuenta/seguridad}" th:attr="aria-current=${seccionCuenta == 'seguridad' ? 'page' : null}">Seguridad</a>
+  </nav>
+  <th:block th:fragment="mensajes">
+    <p class="account-message account-success" role="status" th:if="${exito}" th:text="${exito}"></p>
+    <p class="account-message account-error" role="alert" th:if="${error}" th:text="${error}"></p>
+  </th:block>
+  <div class="account-message account-error" role="alert" th:fragment="errores" th:if="${#fields.hasAnyErrors()}">
+    Revisa los campos indicados antes de guardar.
+    <ul><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul>
+  </div>
+</body>
+</html>

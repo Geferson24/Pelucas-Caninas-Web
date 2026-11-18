@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ClienteService {
+    private final AuditoriaService auditoria;
     private final ClienteRepository repository;
     private final UsuarioRepository usuarios;
 
@@ -38,6 +39,9 @@ public class ClienteService {
     @Transactional
     public void guardar(Integer id, ClienteFormulario form) {
         var registro = id == null ? new ClienteEntity() : buscar(id);
+        if (registro.getUsuario() != null && !java.util.Objects.equals(registro.getUsuario().getId(), form.getIdUsuario())
+                && repository.contarConHistorial(registro.getUsuario().getId()) > 0)
+            throw new FormularioInvalidoException("idUsuario", "Este cliente tiene historial. Conserva su cuenta vinculada y desactívala si debe dejar de acceder.");
         if (form.getIdUsuario() != null && repository.existsByUsuarioIdAndIdNot(form.getIdUsuario(), id == null ? 0 : id))
             throw new FormularioInvalidoException("idUsuario", "Esta cuenta ya está vinculada a otro cliente.");
         registro.setUsuario(form.getIdUsuario() == null ? null : usuarios.findById(form.getIdUsuario()).orElseThrow(() -> new FormularioInvalidoException("idUsuario", "El registro seleccionado ya no existe.")));
@@ -47,6 +51,7 @@ public class ClienteService {
         registro.setCorreo(form.getCorreo() == null || form.getCorreo().isBlank() ? null : form.getCorreo().trim());
 
         repository.saveAndFlush(registro);
+        auditoria.registrar("clientes", id == null ? "CREAR" : "ACTUALIZAR", registro.getId());
 
     }
 
@@ -54,6 +59,7 @@ public class ClienteService {
     public void eliminar(Integer id) {
         repository.delete(buscar(id));
         repository.flush();
+        auditoria.registrar("clientes", "ELIMINAR", id);
     }
 
 }

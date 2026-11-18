@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Administración - Auditoría', '/css/style-admin.css')}">
+  </head>
+  <body class="page admin-shell">
+    <div th:replace="~{admin/fragments :: cabecera}">
+    </div>
+    <main class="admin-page" id="contenido-admin">
+      <div th:replace="~{admin/fragments :: navegacion}">
+      </div>
+      <header class="admin-heading"><div><p class="admin-eyebrow">Seguimiento del sistema</p><h1>Auditoría</h1><p>Acciones administrativas confirmadas. Este historial es de solo lectura.</p></div></header>
+      <div class="admin-table-wrap" role="region" tabindex="0" aria-label="Historial de acciones administrativas">
+        <table class="admin-table"><caption class="visually-hidden">Historial de acciones administrativas</caption>
+          <thead><tr><th scope="col">Fecha</th><th scope="col">Administrador</th><th scope="col">Acción</th><th scope="col">Módulo</th><th scope="col">Registro</th></tr></thead>
+          <tbody>
+            <tr th:if="${pagina.empty}"><td colspan="5" class="admin-empty">Todavía no hay acciones registradas.</td></tr>
+            <tr th:each="evento : ${pagina.content}">
+              <td th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm:ss')}"></td>
+              <td><strong th:text="${evento.nombreAdministrador}"></strong><br><small th:text="${evento.correoAdministrador}"></small><br><small th:text="|Administrador #${evento.idAdministrador}|"></small></td>
+              <td th:text="${#strings.replace(evento.accion, '_', ' ')}"></td>
+              <td th:text="${evento.modulo}"></td><td th:text="|#${evento.idRegistro}|"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <nav class="admin-actions" aria-label="Páginas de auditoría">
+        <a class="admin-button admin-secondary" th:if="${pagina.hasPrevious()}" th:href="@{/admin/auditoria(pagina=${pagina.number - 1})}">Anterior</a>
+        <span th:text="|Página ${pagina.number + 1} de ${pagina.totalPages > 0 ? pagina.totalPages : 1}|"></span>
+        <a class="admin-button admin-secondary" th:if="${pagina.hasNext()}" th:href="@{/admin/auditoria(pagina=${pagina.number + 1})}">Siguiente</a>
+      </nav>
+    </main>
+    <div th:replace="~{admin/fragments :: pie}">
+    </div>
+  </body>
+</html>

@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ProductoService {
+    private final AuditoriaService auditoria;
     private final ProductoRepository repository;
     private final CategoriaProductoService categorias;
 
@@ -60,7 +61,7 @@ public class ProductoService {
 
     @Transactional
     public void guardar(Integer id, ProductoFormulario form) {
-        var p = id == null ? new ProductoEntity() : buscar(id);
+        var p = id == null ? new ProductoEntity() : repository.bloquearPorId(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         var categoria = categorias.buscar(form.getIdCategoria());
         p.setNombre(form.getNombre().trim());
         p.setDescripcion(form.getDescripcion());
@@ -70,11 +71,13 @@ public class ProductoService {
         p.setImagen(form.getImagen() == null || form.getImagen().isBlank() ? null : form.getImagen());
         p.setEstado(form.getEstado());
         repository.saveAndFlush(p);
+        auditoria.registrar("productos", id == null ? "CREAR" : "ACTUALIZAR", p.getId());
     }
 
     @Transactional
     public void eliminar(Integer id) {
         repository.delete(buscar(id));
         repository.flush();
+        auditoria.registrar("productos", "ELIMINAR", id);
     }
 }

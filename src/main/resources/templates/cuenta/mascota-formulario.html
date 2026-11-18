@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Mi cuenta - Pelucas Caninas', '/css/style-cuenta.css')}"></head>
+  <body class="page">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <main class="account-page" aria-labelledby="account-title">
+      <header th:replace="~{cuenta/fragments :: cabecera}"></header>
+      <nav th:replace="~{cuenta/fragments :: navegacion}"></nav>
+      <th:block th:replace="~{cuenta/fragments :: mensajes}"></th:block>
+<section class="account-panel" aria-labelledby="pet-title">
+  <p class="account-eyebrow">Mis mascotas</p><h2 id="pet-title" th:text="${tituloFormulario}"></h2><p class="account-muted">Los campos con * son obligatorios. Puedes dejar la fecha de nacimiento vacía si no la conoces.</p>
+  <form class="account-form" th:action="@{${accion}}" th:object="${formulario}" method="post" enctype="multipart/form-data">
+    <div th:replace="~{cuenta/fragments :: errores}"></div>
+    <p class="account-hint" th:if="${#fields.hasAnyErrors()}">Si elegiste una foto, vuelve a seleccionarla antes de guardar.</p>
+    <div class="account-photo-editor">
+      <div class="account-photo-preview">
+        <img id="petPhotoPreview" th:src="${fotoActual} ? @{/mi-cuenta/mascotas/{id}/foto(id=${idMascota})} : null" th:hidden="${!fotoActual}" alt="Vista previa de la foto de tu mascota" width="240" height="180">
+        <span id="petPhotoPlaceholder" class="account-photo-placeholder" th:hidden="${fotoActual}"><i class="fa-solid fa-paw" aria-hidden="true"></i><span>Su mejor sonrisa</span></span>
+      </div>
+      <div class="account-field">
+        <label for="foto">Foto de tu mascota</label>
+        <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" th:classappend="${#fields.hasErrors('foto')} ? 'account-invalid'" aria-describedby="foto-ayuda foto-error foto-status">
+        <p id="foto-ayuda" class="account-hint">JPG o PNG, hasta 5 MB. Es opcional. Si no eliges otra foto, se conserva la actual.</p>
+        <span id="foto-error" class="account-field-error" th:errors="*{foto}"></span>
+        <span id="foto-status" class="account-field-error" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="account-form-row"><div class="account-field"><label for="nombre">Nombre *</label><input type="text" th:field="*{nombre}" th:errorclass="account-invalid" aria-describedby="nombre-error" maxlength="80" required><span class="account-field-error" id="nombre-error" th:errors="*{nombre}"></span></div><div class="account-field"><label for="especie">Especie *</label><input type="text" id="especie" value="PERRO" readonly aria-describedby="especie-error" maxlength="30"><span class="account-field-error" id="especie-error" th:errors="*{especie}"></span></div></div>
+    <div class="account-form-row"><div class="account-field"><label for="raza">Raza</label><input type="text" th:field="*{raza}" th:errorclass="account-invalid" aria-describedby="raza-error" maxlength="80"><span class="account-field-error" id="raza-error" th:errors="*{raza}"></span></div><div class="account-field"><label for="fechaNacimiento">Fecha de nacimiento</label><input type="date" th:field="*{fechaNacimiento}" th:errorclass="account-invalid" aria-describedby="fechaNacimiento-error" th:max="${#temporals.format(ahora, 'yyyy-MM-dd')}"><span class="account-field-error" id="fechaNacimiento-error" th:errors="*{fechaNacimiento}"></span></div></div>
+    <div class="account-field"><label for="observaciones">Cuéntanos sobre su salud o comportamiento</label><textarea th:field="*{observaciones}" rows="4" maxlength="500" th:errorclass="account-invalid" aria-describedby="observaciones-error"></textarea><span class="account-field-error" id="observaciones-error" th:errors="*{observaciones}"></span></div>
+    <div class="account-actions"><button class="account-button" type="submit">Guardar mascota</button><a class="account-button account-secondary" th:href="@{/mi-cuenta/mascotas}">Cancelar</a></div>
+  </form>
+</section>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/mascota-foto.js}"></script>
+  </body>
+</html>

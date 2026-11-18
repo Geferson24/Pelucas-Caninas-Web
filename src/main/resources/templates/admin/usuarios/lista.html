@@ -12,7 +12,7 @@
         <div>
           <p class="admin-eyebrow">Gestión del negocio</p>
           <h1>Usuarios</h1>
-          <p>Consulta, registra y actualiza la información de usuarios.</p>
+          <p>Consulta, registra y actualiza la información de usuarios. Las cuentas con citas, pedidos o reclamos se desactivan al intentar eliminarlas, conservando su historial.</p>
         </div>
         <a class="admin-button" th:href="@{/admin/usuarios/nuevo}">+ Nuevo usuario</a>
       </header>
@@ -52,7 +52,9 @@
               <td>
                 <div class="admin-actions">
                   <a class="admin-action-link" th:href="@{/admin/usuarios/{id}/editar(id=${registro.id})}" th:attr="aria-label=|Editar registro ${registro.id}|">Editar</a>
-                  <form method="post" th:action="@{/admin/usuarios/{id}/eliminar(id=${registro.id})}" data-confirm="¿Eliminar este registro? Los registros asociados pueden impedir la eliminación.">
+                  <span th:if="${registro.id == usuarioSesionId}">Tu cuenta · protegida</span>
+                  <span th:if="${registro.id != usuarioSesionId and registro.rol == 'ADMIN' and registro.activo and totalAdminsActivos == 1}">Último administrador activo</span>
+                  <form th:unless="${registro.id == usuarioSesionId or (registro.rol == 'ADMIN' and registro.activo and totalAdminsActivos == 1)}" method="post" th:action="@{/admin/usuarios/{id}/eliminar(id=${registro.id})}" data-confirm="¿Eliminar esta cuenta? Si tiene citas, pedidos o reclamos, se desactivará y conservará su historial.">
                     <button class="admin-action-link admin-action-delete" type="submit" th:attr="aria-label=|Eliminar registro ${registro.id}|">Eliminar</button>
                   </form>
                 </div>

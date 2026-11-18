@@ -19,15 +19,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-class SitioWebTest {
+class SitioWebTest extends AdminHttpTest {
     @LocalServerPort
     int port;
     @Autowired
     CatalogoService catalogo;
-    private final HttpClient client = HttpClient.newHttpClient();
 
     private HttpResponse<String> get(String path) throws Exception {
-        return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+        return (path.equals("/login") ? HttpClient.newHttpClient() : client).send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .header("Accept", "text/html").GET().build(), HttpResponse.BodyHandlers.ofString());
     }
 
@@ -135,13 +134,15 @@ class SitioWebTest {
     }
 
     @Test
-    void loginPendienteInformaSinRepetirCredenciales() throws Exception {
+    void loginInvalidoInformaSinRepetirCredenciales() throws Exception {
         var navegador = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
         var uri = URI.create("http://localhost:" + port + "/login");
+        var formulario = navegador.send(HttpRequest.newBuilder(uri).GET().build(), HttpResponse.BodyHandlers.ofString());
+        String csrf = AdminHttpTest.token(formulario.body());
         var envio = navegador.send(HttpRequest.newBuilder(uri)
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(
-                        "username=admin%40example.com&password=clave-de-prueba"))
+                        AdminHttpTest.codificar(java.util.Map.of("username", "admin@example.com", "password", "clave-de-prueba", "_csrf", csrf))))
                 .build(), HttpResponse.BodyHandlers.ofString());
         assertThat(envio.statusCode()).isEqualTo(302);
         var destino = URI.create(envio.headers().firstValue("location").orElseThrow());
@@ -150,7 +151,7 @@ class SitioWebTest {
         var pagina = navegador.send(HttpRequest.newBuilder(uri.resolve(destino)).GET().build(),
                 HttpResponse.BodyHandlers.ofString());
         assertThat(pagina.statusCode()).isEqualTo(200);
-        assertThat(pagina.body()).contains("El inicio de sesión todavía no está habilitado",
+        assertThat(pagina.body()).contains("No pudimos iniciar sesión",
                 "method=\"post\"", "type=\"password\"", "autocomplete=\"current-password\"");
         assertThat(pagina.body()).doesNotContain("admin@example.com", "clave-de-prueba");
     }

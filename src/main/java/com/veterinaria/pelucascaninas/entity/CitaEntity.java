@@ -30,6 +30,11 @@ public class CitaEntity {
     @JoinColumn(name = "id_servicio", nullable = false)
     private ServicioEntity servicio;
 
+    // Alcance solicitado al reservar: conserva los nombres aunque cambie el catálogo.
+    @Size(max = 5000)
+    @Column(name = "adicionales_solicitados", columnDefinition = "TEXT")
+    private String adicionalesSolicitados;
+
     // No se exige fecha futura en la entidad: también representa citas históricas.
     @NotNull
     @Column(nullable = false)
@@ -52,5 +57,5 @@ public class CitaEntity {
     @NotNull
     @PastOrPresent
     @Column(name = "fecha_registro", nullable = false, updatable = false)
-    private LocalDateTime fechaRegistro = LocalDateTime.now();
+    private LocalDateTime fechaRegistro = LocalDateTime.now().withNano(0);
 }

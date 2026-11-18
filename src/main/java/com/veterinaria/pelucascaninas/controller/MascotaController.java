@@ -10,6 +10,9 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 
 @Controller
 @RequiredArgsConstructor
@@ -17,6 +20,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class MascotaController {
     private final MascotaService service;
     private final ClienteService clientes;
+
+    @GetMapping(value = "/{id}/foto", produces = MediaType.IMAGE_JPEG_VALUE)
+    @ResponseBody
+    public ResponseEntity<byte[]> foto(@PathVariable Integer id) {
+        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).cacheControl(CacheControl.noStore())
+                .body(service.foto(id));
+    }
+
 
     @ModelAttribute
     public void seccion(Model model) {

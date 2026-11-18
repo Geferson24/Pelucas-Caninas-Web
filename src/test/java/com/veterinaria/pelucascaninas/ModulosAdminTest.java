@@ -1,6 +1,5 @@
 package com.veterinaria.pelucascaninas;
 
-import java.net.CookieManager;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.*;
@@ -20,10 +19,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @ActiveProfiles("test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class ModulosAdminTest {
+class ModulosAdminTest extends AdminHttpTest {
     @LocalServerPort int port;
     @Autowired JdbcTemplate jdbc;
-    private final HttpClient client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
     private final Map<String, List<Integer>> creados = new LinkedHashMap<>();
     private static final Map<String, String> TABLAS = Map.of("usuarios", "usuario", "clientes", "cliente", "mascotas", "mascota",
             "citas", "cita", "pedidos", "pedido", "detalles-pedido", "detalle_pedido", "reclamos", "reclamo");
@@ -35,6 +33,7 @@ class ModulosAdminTest {
         return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET().build(), HttpResponse.BodyHandlers.ofString());
     }
     private HttpResponse<String> post(String path, Map<String, String> campos) throws Exception {
+        campos = conCsrf(campos);
         var body = campos.entrySet().stream().map(e -> URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8)
                 + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8)).collect(Collectors.joining("&"));
         return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
@@ -128,13 +127,13 @@ class ModulosAdminTest {
         assertThat(seguir(post("/admin/clientes/" + c, cliente("Familia editada", u)))).contains("Familia editada");
         assertThat(seguir(post("/admin/mascotas/" + m, Map.of("idCliente", "" + c, "nombre", "Luna editada", "especie", "PERRO", "raza", "Mestiza", "fechaNacimiento", "2019-03-04", "observaciones", "Datos actualizados")))).contains("Luna editada");
         assertThat(seguir(post("/admin/citas/" + cita, Map.of("idMascota", "" + m, "idServicio", "2", "fecha", "2020-03-04T14:15:16", "estado", "CONFIRMADA", "precioAcordado", "42.00", "observaciones", "Cita editada")))).contains("Cita editada");
-        var pedidoEditado = new HashMap<>(pedido(c)); pedidoEditado.put("estado", "CONFIRMADO"); pedidoEditado.put("total", "9999.99");
-        assertThat(seguir(post("/admin/pedidos/" + p, pedidoEditado))).contains("CONFIRMADO");
+        var pedidoEditado = new HashMap<>(pedido(c)); pedidoEditado.put("estado", "PENDIENTE"); pedidoEditado.put("canal", "WHATSAPP"); pedidoEditado.put("total", "9999.99");
+        assertThat(seguir(post("/admin/pedidos/" + p, pedidoEditado))).contains("WHATSAPP");
         assertThat(total(p)).isEqualByComparingTo("21.00");
         assertThat(seguir(post("/admin/detalles-pedido/" + d, detalle(p, 2, 3, "12.00")))).contains("36.00");
         assertThat(total(p)).isEqualByComparingTo("36.00");
-        assertThat(seguir(post("/admin/reclamos/" + r, Map.of("nombres", "Reclamante editado", "documento", "87654321", "correo", correo, "fecha", "2020-04-05T11:12:13", "tipo", "QUEJA", "descripcion", "Descripción editada", "solicitud", "Solución editada", "estado", "ATENDIDO")))).contains("Reclamante editado");
-        assertThat(seguir(post("/admin/usuarios/" + u + "/eliminar", Map.of()))).contains("asociado a un cliente");
+        assertThat(seguir(post("/admin/reclamos/" + r, Map.of("nombres", "Reclamante editado", "documento", "87654321", "correo", correo, "fecha", "2020-04-05T11:12:13", "tipo", "QUEJA", "descripcion", "Descripción editada", "solicitud", "Solución editada", "estado", "ATENDIDO", "respuesta", "Respuesta de demostración")))).contains("Reclamante editado");
+        assertThat(seguir(post("/admin/usuarios/" + u + "/eliminar", Map.of()))).contains("Cuenta desactivada");
         assertThat(seguir(post("/admin/clientes/" + c + "/eliminar", Map.of()))).contains("mascotas, pedidos o reclamos");
         assertThat(seguir(post("/admin/mascotas/" + m + "/eliminar", Map.of()))).contains("citas asociadas");
         assertThat(seguir(post("/admin/pedidos/" + p + "/eliminar", Map.of()))).contains("contiene detalles");
@@ -179,7 +178,7 @@ class ModulosAdminTest {
         assertThat(sinClave.body()).contains("Escribe una contraseña para activar");
         int u = crear("usuarios", usuario(correo, true, clave));
         String hash = jdbc.queryForObject("SELECT password_hash FROM usuario WHERE id_usuario=?", String.class, u);
-        assertThat(hash).startsWith("pbkdf2_sha256$600000$").doesNotContain(clave);
+        assertThat(hash).startsWith("$2a$12$").doesNotContain(clave);
         assertThat(get("/admin/usuarios").body()).doesNotContain(hash, clave);
         assertThat(get("/admin/usuarios/" + u + "/editar").body()).doesNotContain(hash, clave);
         assertThat(post("/admin/usuarios/" + u, usuario(correo, true, "")).statusCode()).isEqualTo(302);
@@ -197,7 +196,7 @@ class ModulosAdminTest {
         assertThat(jdbc.queryForObject("SELECT id_usuario FROM cliente WHERE id_cliente=?", Integer.class, c)).isEqualTo(u);
         assertThat(post("/admin/usuarios/" + u, usuario(correo, true, clave)).statusCode()).isEqualTo(302);
         assertThat(jdbc.queryForObject("SELECT password_hash FROM usuario WHERE id_usuario=?", String.class, u))
-                .startsWith("pbkdf2_sha256$600000$").isNotEqualTo(hash);
+                .startsWith("$2a$12$").isNotEqualTo(hash);
     }
 
     @Test

@@ -2,7 +2,6 @@ package com.veterinaria.pelucascaninas;
 
 import com.veterinaria.pelucascaninas.repository.CategoriaProductoRepository;
 import com.veterinaria.pelucascaninas.repository.ProductoRepository;
-import java.net.CookieManager;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.*;
@@ -20,18 +19,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @ActiveProfiles("test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class CrudAdminTest {
+class CrudAdminTest extends AdminHttpTest {
     @LocalServerPort int port;
     @Autowired CategoriaProductoRepository categorias;
     @Autowired ProductoRepository productos;
     @Autowired JdbcTemplate jdbc;
-    private final HttpClient client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
 
     private HttpResponse<String> get(String path) throws Exception {
         return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET().build(),
                 HttpResponse.BodyHandlers.ofString());
     }
     private HttpResponse<String> post(String path, Map<String, String> datos) throws Exception {
+        datos = conCsrf(datos);
         var body = datos.entrySet().stream().map(e -> URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8)
                 + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8)).collect(Collectors.joining("&"));
         return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))

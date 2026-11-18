@@ -18,6 +18,7 @@
       </header>
       <p class="admin-message">Total: <strong th:text="${registro != null ? 'S/ ' + registro.total : 'S/ 0.00'}">
         </strong>. Se calcula al registrar, editar o eliminar sus detalles.</p>
+      <p class="admin-message">Agrega los productos mientras el pedido está pendiente. Confirmar descuenta stock; cancelar devuelve el stock reservado. Confirma antes de marcar como entregado. El pago se coordina fuera del sitio.</p>
       <form class="admin-form" th:action="@{${accion}}" th:object="${formulario}" method="post">
         <div class="admin-message admin-error" role="alert" th:if="${#fields.hasAnyErrors()}">
           Revisa los campos indicados antes de guardar.

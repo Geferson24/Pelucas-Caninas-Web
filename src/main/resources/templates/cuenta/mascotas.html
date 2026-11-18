@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Mi cuenta - Pelucas Caninas', '/css/style-cuenta.css')}"></head>
+  <body class="page">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <main class="account-page" aria-labelledby="account-title">
+      <header th:replace="~{cuenta/fragments :: cabecera}"></header>
+      <nav th:replace="~{cuenta/fragments :: navegacion}"></nav>
+      <th:block th:replace="~{cuenta/fragments :: mensajes}"></th:block>
+<header class="account-section-heading"><div><p class="account-eyebrow">Tu familia de cuatro patas</p><h2>Mis <em>mascotas.</em></h2><p class="account-muted">Sus datos, siempre a mano para cuidarlos mejor.</p></div><a class="account-button" th:href="@{/mi-cuenta/mascotas/nueva}">+ Registrar mascota</a></header>
+  <section class="account-panel account-empty" th:if="${#lists.isEmpty(mascotas)}" aria-label="Sin mascotas registradas">
+    <span class="account-icon"><i class="fa-solid fa-paw" aria-hidden="true"></i></span><h3>Su historia empieza aquí.</h3><p>Cuando registres a tu mascota, podrás solicitar su primera cita.</p>
+    <a class="account-text-link" th:unless="${perfilCompleto}" th:href="@{/mi-cuenta/perfil}">Primero, completa tu perfil ↗</a>
+  </section>
+  <section class="account-pets" th:unless="${#lists.isEmpty(mascotas)}" aria-label="Tus mascotas">
+    <article class="account-pet" th:each="mascota : ${mascotas}">
+      <div class="account-pet-cover">
+        <img th:if="${mascota.foto != null}" th:src="@{/mi-cuenta/mascotas/{id}/foto(id=${mascota.id})}" th:alt="|Foto de ${mascota.nombre}|" width="600" height="400" loading="lazy">
+        <span th:hidden="${mascota.foto != null}" class="account-photo-placeholder"><i class="fa-solid fa-paw" aria-hidden="true"></i><span>Un lugar para su foto</span></span>
+      </div>
+      <div class="account-pet-content"><p class="account-eyebrow" th:text="${mascota.especie}"></p><h3 th:text="${mascota.nombre}"></h3>
+      <dl><div><dt>Raza</dt><dd th:text="${#strings.isEmpty(mascota.raza) ? 'Sin especificar' : mascota.raza}"></dd></div><div><dt>Nacimiento</dt><dd th:text="${mascota.fechaNacimiento != null ? #temporals.format(mascota.fechaNacimiento, 'dd/MM/yyyy') : 'No registrado'}"></dd></div></dl>
+      <p class="account-muted" th:if="${mascota.observaciones}" th:text="${mascota.observaciones}"></p>
+      <a class="account-text-link" th:href="@{/mi-cuenta/mascotas/{id}/editar(id=${mascota.id})}" th:attr="aria-label=|Editar datos de ${mascota.nombre}|">Editar sus datos ↗</a>
+      </div>
+    </article>
+  </section>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/mascota-foto.js}"></script>
+  </body>
+</html>

@@ -7,6 +7,9 @@ import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
 public interface PedidoRepository extends JpaRepository<PedidoEntity, Integer> {
+    List<PedidoEntity> findByClienteUsuarioIdOrderByIdDesc(Integer usuarioId);
+    Optional<PedidoEntity> findByIdAndClienteUsuarioId(Integer id, Integer usuarioId);
+
     @EntityGraph(attributePaths = "cliente")
     List<PedidoEntity> findAllByOrderByIdDesc();
 

@@ -7,55 +7,7 @@
     <div th:replace="~{fragments/navbar :: navbar}"></div>
     <main>
       <section class="login" id="login" aria-labelledby="login-title">
-        <div class="login__visual">
-          <img
-            th:src="@{/img/img-login.webp}"
-            alt="Dos perros Yorkshire al aire libre"
-          />
-          <div class="login__visual-overlay"></div>
-          <div class="login__brand">
-            <span>
-              <svg viewBox="0 0 48 48" aria-hidden="true">
-                <ellipse cx="24" cy="29" rx="11" ry="9"></ellipse>
-                <ellipse
-                  cx="11"
-                  cy="20"
-                  rx="5"
-                  ry="7"
-                  transform="rotate(-28 11 20)"></ellipse>
-                <ellipse
-                  cx="21"
-                  cy="11"
-                  rx="5"
-                  ry="7"
-                  transform="rotate(-8 21 11)"></ellipse>
-                <ellipse
-                  cx="37"
-                  cy="20"
-                  rx="5"
-                  ry="7"
-                  transform="rotate(28 37 20)"></ellipse>
-                <ellipse
-                  cx="31"
-                  cy="11"
-                  rx="5"
-                  ry="7"
-                  transform="rotate(8 31 11)"></ellipse>
-              </svg>
-            </span><strong>Pelucas Caninas</strong>
-          </div>
-          <blockquote>
-            “El mismo cariño de siempre, ahora también cuando vuelves.”
-          </blockquote>
-          <div class="login__trust">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 2.5c.6 5.4 3.1 7.9 8.5 8.5-5.4.6-7.9 3.1-8.5 8.5-.6-5.4-3.1-7.9-8.5-8.5C8.9 10.4 11.4 7.9 12 2.5Z"
-                fill="currentColor"></path>
-            </svg>
-            Un espacio pensado para nuestras familias
-          </div>
-        </div>
+        <div th:replace="~{fragments/acceso :: visual}"></div>
         <div class="login__content">
           <div class="eyebrow login__eyebrow">
             <span>
@@ -77,18 +29,19 @@
           </span>Usuarios
           </div>
           <h2 id="login-title">Qué bueno<em>verte de nuevo.</em></h2>
-          <p
-            class="login-demo"
-            id="login-notice"
-            role="status"
-            th:if="${mensajeLogin}"
-            th:text="${mensajeLogin}"
-          ></p>
+          <p class="login-demo" id="login-notice" role="alert" th:if="${errorLogin}">
+            No pudimos iniciar sesión. Revisa tu correo y contraseña o consulta con el administrador.
+          </p>
+          <p class="login-demo" role="status" th:if="${sesionCerrada}">Cerraste sesión correctamente.</p>
+          <p class="login-demo" role="status" th:if="${sesionRevocada}">Tu acceso cambió. Vuelve a iniciar sesión.</p>
+          <p class="login-demo" role="status" th:if="${cuentaCreada == true}">Tu cuenta fue creada. Inicia sesión para gestionar tu perfil, mascotas, citas y pedidos.</p>
+          <p class="login-demo" role="alert" th:if="${esperaLogin}">Demasiados intentos de inicio de sesión. Espera unos minutos antes de volver a intentarlo.</p>
+          <p class="login-demo" role="status" th:if="${claveActualizada}">Tu contraseña fue actualizada. Inicia sesión con la nueva contraseña.</p>
           <form
             class="login-form"
             th:action="@{/login}"
             method="post"
-            aria-describedby="login-notice"
+            th:attr="aria-describedby=${errorLogin ? 'login-notice' : null}"
           >
             <label class="login-field" for="username">
               <span>Correo electrónico</span>
@@ -139,9 +92,7 @@
               </svg>
             </button>
           </form>
-          <p class="login__register">
-            <a th:href="@{/admin}">Ir al panel de administración</a>
-          </p>
+          <p class="login__register">¿Aún no tienes cuenta? <a th:href="@{/registro}">Crear cuenta</a></p>
           <p class="login__register"><a th:href="@{/}">Volver al inicio</a></p>
         </div>
       </section>

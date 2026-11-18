@@ -51,7 +51,11 @@ function getCart() {
             Number(item.precio) >= 0 &&
             Number.isInteger(item.cantidad) &&
             item.cantidad > 0,
-        )
+        ).map((item) => {
+          if (Number.isInteger(Number(item.id)) && Number(item.id) > 0) return {...item,id:Number(item.id)};
+          const matches = qsa(".productos-grid .tarjeta").filter(card => card.dataset.nombre === item.nombre);
+          return matches.length === 1 ? {...item,id:Number(matches[0].dataset.id)} : item;
+        })
       : [];
   } catch {
     return [];
@@ -63,7 +67,7 @@ function saveCart(cart) {
   localStorage.setItem(STORAGE_CART, JSON.stringify(cart));
   updateCartCount();
   renderCartPanel();
-  updateWhatsappCartLink();
+  updateCheckoutLink();
 }
 
 // Suma las cantidades de todos los productos y muestra el total
@@ -76,6 +80,7 @@ function updateCartCount() {
 // Agrega un producto al carrito. Si ya existe, aumenta su cantidad.
 function addToCart(producto) {
   if (
+    !Number.isInteger(Number(producto?.id)) || Number(producto.id) <= 0 ||
     !producto?.nombre ||
     !Number.isFinite(Number(producto.precio)) ||
     !producto?.img
@@ -85,6 +90,7 @@ function addToCart(producto) {
   }
 
   const productoNormalizado = {
+    id: Number(producto.id),
     nombre: producto.nombre.trim(),
     precio: Number(producto.precio),
     img: producto.img,
@@ -92,11 +98,12 @@ function addToCart(producto) {
 
   const cart = getCart();
   const existente = cart.find(
-    (item) => item.nombre === productoNormalizado.nombre,
+    (item) => item.id === productoNormalizado.id || (!item.id && item.nombre === productoNormalizado.nombre),
   );
 
   if (existente) {
-    existente.cantidad += 1;
+    existente.id = productoNormalizado.id;
+    existente.cantidad = Math.min(99, existente.cantidad + 1);
   } else {
     cart.push({ ...productoNormalizado, cantidad: 1 });
   }
@@ -108,7 +115,7 @@ function addToCart(producto) {
 
 // Elimina del carrito el producto cuyo nombre coincida.
 function removeFromCart(nombre) {
-  const cart = getCart().filter((item) => item.nombre !== nombre);
+  const cart = getCart().filter((item) => String(item.id || item.nombre) !== String(nombre));
   saveCart(cart);
 }
 
@@ -116,10 +123,10 @@ function removeFromCart(nombre) {
 // cantidad puede ser 1 para sumar o -1 para restar.
 function changeQuantity(nombre, cantidad) {
   const cart = getCart();
-  const item = cart.find((producto) => producto.nombre === nombre);
+  const item = cart.find((producto) => String(producto.id || producto.nombre) === String(nombre));
   if (!item) return;
 
-  item.cantidad += cantidad;
+  item.cantidad = Math.min(99, item.cantidad + cantidad);
   if (item.cantidad <= 0) {
     removeFromCart(nombre);
     return;
@@ -151,12 +158,12 @@ function renderCartPanel() {
           <h4>${escapeHtml(item.nombre)}</h4>
           <p>S/ ${Number(item.precio).toFixed(2)}</p>
           <div class="cart-quantity">
-            <button type="button" data-action="minus" data-name="${escapeHtml(item.nombre)}">-</button>
+            <button type="button" data-action="minus" data-name="${escapeHtml(item.id || item.nombre)}">-</button>
             <span>${item.cantidad}</span>
-            <button type="button" data-action="plus" data-name="${escapeHtml(item.nombre)}">+</button>
+            <button type="button" data-action="plus" data-name="${escapeHtml(item.id || item.nombre)}">+</button>
           </div>
         </div>
-        <button type="button" class="cart-remove" data-action="remove" data-name="${escapeHtml(item.nombre)}">
+        <button type="button" class="cart-remove" data-action="remove" data-name="${escapeHtml(item.id || item.nombre)}">
           <i class="fa-solid fa-trash"></i>
         </button>
       </div>`,
@@ -194,8 +201,9 @@ function createCartPanel() {
         <strong>Total:</strong>
         <strong id="cartTotal">S/ 0.00</strong>
       </div>
-      <a id="cartWhatsapp" class="cart-whatsapp" target="_blank" href="#">
-        <i class="fab fa-whatsapp"></i> Pedir por WhatsApp
+      <p class="cart-request-note">Revisa los precios actuales y envía tu solicitud. El pago se coordina con el negocio.</p>
+      <a id="cartCheckout" class="cart-whatsapp" href="/mi-cuenta/pedidos/nuevo">
+        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Revisar y enviar pedido
       </a>
     </div>`;
 
@@ -213,7 +221,7 @@ function openCart() {
   createCartPanel();
   qs("#cartPanel").classList.add("activo");
   qs("#cartOverlay").classList.add("activo");
-  updateWhatsappCartLink();
+  updateCheckoutLink();
 }
 
 // Cierra el panel del carrito y su overlay.
@@ -222,30 +230,14 @@ function closeCart() {
   qs("#cartOverlay")?.classList.remove("activo");
 }
 
-// Construye el mensaje de pedido y lo coloca en el enlace de WhatsApp.
-function updateWhatsappCartLink() {
-  const link = qs("#cartWhatsapp");
+// El navegador solo envía identificadores y cantidades. El servidor calcula los importes.
+function updateCheckoutLink() {
+  const link = qs("#cartCheckout");
   if (!link) return;
-
   const cart = getCart();
-  if (cart.length === 0) {
-    link.href =
-      "https://wa.me/51937317249?text=Hola,%20quiero%20información%20sobre%20sus%20productos.";
-    return;
-  }
-
-  const detalle = cart
-    .map(
-      (item) =>
-        `- ${item.nombre} x${item.cantidad} (S/ ${Number(item.precio).toFixed(2)})`,
-    )
-    .join("\n");
-  const total = cart.reduce(
-    (sum, item) => sum + Number(item.precio) * item.cantidad,
-    0,
-  );
-  const mensaje = `Hola, quiero hacer un pedido:\n${detalle}\nTotal: S/ ${total.toFixed(2)}`;
-  link.href = `https://wa.me/51937317249?text=${encodeURIComponent(mensaje)}`;
+  const valid = cart.length > 0 && cart.every(item => Number.isInteger(Number(item.id)) && Number(item.id) > 0);
+  link.href = valid ? `/mi-cuenta/pedidos/nuevo?productos=${encodeURIComponent(cart.map(item => `${item.id}:${item.cantidad}`).join(","))}` : "/productos";
+  link.setAttribute("aria-label", valid ? "Revisar y enviar pedido" : "Ir al catálogo para completar el carrito");
 }
 
 // Configura el modo oscuro y recuerda la preferencia del usuario.
@@ -336,6 +328,7 @@ function getProductDataFromButton(button) {
   const card = button.closest(".tarjeta");
   if (!card) return null;
   return {
+    id: Number(card.dataset.id),
     nombre: card.dataset.nombre,
     precio: Number(card.dataset.precio),
     img: card.dataset.img,
@@ -381,92 +374,12 @@ function setupCartEvents() {
       if (action === "plus") changeQuantity(name, 1);
       if (action === "minus") changeQuantity(name, -1);
       if (action === "remove") removeFromCart(name);
-      updateWhatsappCartLink();
+      updateCheckoutLink();
     }
   });
 }
 
 
-// Valida el formulario del libro de reclamaciones antes de enviarlo.
-function setupFormValidation() {
-  const form = qs(".formulario-libro");
-  if (!form) return;
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    clearErrors(form);
-
-    let valid = true;
-    const requiredFields = qsa("input[required], textarea[required]", form);
-
-    requiredFields.forEach((field) => {
-      if (
-        (field.type === "checkbox" || field.type === "radio") &&
-        !field.checked
-      )
-        return;
-      if (!field.value.trim()) {
-        showFieldError(field, "Este campo es obligatorio.");
-        valid = false;
-      }
-    });
-
-    const email = qs('input[type="email"]', form);
-    if (
-      email &&
-      email.value.trim() &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())
-    ) {
-      showFieldError(email, "Ingresa un correo válido.");
-      valid = false;
-    }
-
-    const phone = qs('input[type="tel"]', form);
-    if (
-      phone &&
-      phone.value.trim() &&
-      !/^[0-9+\s]{7,15}$/.test(phone.value.trim())
-    ) {
-      showFieldError(phone, "Ingresa un teléfono válido.");
-      valid = false;
-    }
-
-    ["bien", "tipo"].forEach((name) => {
-      if (!qs(`input[name="${name}"]:checked`, form)) {
-        const group = qs(`input[name="${name}"]`, form);
-        showFieldError(group, "Selecciona una opción.");
-        valid = false;
-      }
-    });
-
-    qsa('input[type="checkbox"][required]', form).forEach((check) => {
-      if (!check.checked) {
-        showFieldError(check, "Debes marcar esta casilla.");
-        valid = false;
-      }
-    });
-
-    if (!valid) return;
-
-    showToast("Campos válidos. Este ejemplo no registra ni envía un reclamo.");
-  });
-}
-
-// Muestra un mensaje de error junto a un campo inválido.
-function showFieldError(field, message) {
-  const target = field.closest("label") || field;
-  target.classList.add("campo-error");
-  const error = document.createElement("small");
-  error.className = "mensaje-error";
-  error.textContent = message;
-  target.insertAdjacentElement("afterend", error);
-}
-
-// Elimina los mensajes y estilos de error anteriores.
-function clearErrors(form) {
-  qsa(".campo-error", form).forEach((el) => el.classList.remove("campo-error"));
-  qsa(".mensaje-error", form).forEach((el) => el.remove());
-}
 
 // Muestra una notificación temporal en pantalla.
 function showToast(message) {
@@ -536,7 +449,7 @@ function createReservationModal() {
 
 function setupReservationButtons() {
   qsa(".btn-reserva[href]").forEach((button) => {
-    if (button.dataset.reservationReady === "true") return;
+    if (button.dataset.reservaCuenta === "true" || button.dataset.reservationReady === "true") return;
     button.dataset.reservationReady = "true";
     button.addEventListener("click", (event) => {
       if (!qs("#formReserva")) createReservationModal();
@@ -601,7 +514,6 @@ document.addEventListener("DOMContentLoaded", () => {
   createCartPanel();
   setupProductSearch();
   setupCartEvents();
-  setupFormValidation();
   setupContactFormValidation();
   createReservationModal();
   setupReservationButtons();
