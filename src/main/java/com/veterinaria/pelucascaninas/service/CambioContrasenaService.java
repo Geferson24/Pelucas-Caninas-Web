@@ -17,6 +17,8 @@ public class CambioContrasenaService {
     public void cambiar(UsuarioAutenticado actor, CambioContrasenaFormulario form) {
         var u = usuarios.bloquearPorId(actor.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!actor.coincideCon(u) || !"CLIENTE".equals(u.getRol())) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        // Una cuenta creada con Google no tiene contraseña propia que cambiar.
+        if ("GOOGLE".equals(u.getProveedor())) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         if (!claves.matches(form.getActual(), u.getPasswordHash()))
             throw new FormularioInvalidoException("actual", "La contraseña actual no es correcta.");
         u.setPasswordHash(claves.generarHash(form.getNueva()));

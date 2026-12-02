@@ -16,7 +16,12 @@
           Escribe tu contraseña actual para confirmar el cambio. Después tendrás
           que iniciar sesión de nuevo.
         </p>
+        <p class="account-muted" th:if="${cuentaGoogle}">
+          Tu cuenta usa el inicio de sesión de Google, por lo que no tiene una
+          contraseña propia aquí. Administra tu contraseña desde tu cuenta de Google.
+        </p>
         <form
+          th:unless="${cuentaGoogle}"
           class="account-form"
           th:action="@{/mi-cuenta/seguridad}"
           th:object="${formulario}"

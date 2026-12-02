@@ -1,12 +1,15 @@
 package com.veterinaria.pelucascaninas.config;
 
+import com.veterinaria.pelucascaninas.security.GoogleLoginSuccessHandler;
 import com.veterinaria.pelucascaninas.security.SesionVigenteFilter;
 import com.veterinaria.pelucascaninas.security.LimiteIntentosLogin;
 import com.veterinaria.pelucascaninas.security.LimiteLoginFilter;
 import com.veterinaria.pelucascaninas.service.ContrasenaService;
 import com.veterinaria.pelucascaninas.service.UsuarioDetallesService;
 import jakarta.servlet.DispatcherType;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.http.HttpMethod;
@@ -28,7 +31,9 @@ public class SeguridadConfig {
 
         @Bean
         public SecurityFilterChain seguridad(HttpSecurity http, DaoAuthenticationProvider autenticacion,
-                        UsuarioDetallesService usuarios, LimiteIntentosLogin limite) throws Exception {
+                        UsuarioDetallesService usuarios, LimiteIntentosLogin limite,
+                        ObjectProvider<ClientRegistrationRepository> clientesOAuth,
+                        GoogleLoginSuccessHandler googleExito) throws Exception {
                 http.authenticationProvider(autenticacion)
                                 .authorizeHttpRequests(auth -> auth
                                                 .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD)
@@ -64,6 +69,13 @@ public class SeguridadConfig {
                                                 .invalidateHttpSession(true).clearAuthentication(true)
                                                 .deleteCookies("JSESSIONID").permitAll())
                                 .addFilterBefore(new SesionVigenteFilter(usuarios), AuthorizationFilter.class);
+                // Inicio de sesión con Google: solo se activa si existen GOOGLE_CLIENT_ID/SECRET.
+                if (clientesOAuth.getIfAvailable() != null) {
+                        http.oauth2Login(oauth -> oauth.loginPage("/login")
+                                        .successHandler(googleExito)
+                                        .failureHandler((request, response, ex) -> response
+                                                        .sendRedirect(request.getContextPath() + "/login?google")));
+                }
                 http.addFilterBefore(new LimiteLoginFilter(limite),
                                 org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
                 // CSRF, renovación del identificador de sesión y cabeceras seguras permanecen

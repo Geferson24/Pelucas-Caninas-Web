@@ -59,6 +59,7 @@
             <p class="registro-help" id="registro-password-help">Usa al menos 8 caracteres. La contraseña distingue mayúsculas y minúsculas.</p>
             <button class="login-submit" type="submit">Crear cuenta <span aria-hidden="true">→</span></button>
           </form>
+          <div th:replace="~{fragments/acceso :: google}"></div>
           <p class="login__register">¿Ya tienes cuenta? <a th:href="@{/login}">Iniciar sesión</a></p>
           <p class="login__register">Conoce cómo cuidamos tus datos en nuestra <a th:href="@{/politica-privacidad}">política de privacidad</a>.</p>
         </div>

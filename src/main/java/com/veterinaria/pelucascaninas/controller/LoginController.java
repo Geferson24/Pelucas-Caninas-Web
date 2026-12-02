@@ -16,6 +16,7 @@ public class LoginController {
         model.addAttribute("errorLogin", parametros.containsKey("error"));
         model.addAttribute("sesionCerrada", parametros.containsKey("logout"));
         model.addAttribute("sesionRevocada", parametros.containsKey("sesion"));
+        model.addAttribute("errorGoogle", parametros.containsKey("google"));
         model.addAttribute("esperaLogin", parametros.containsKey("espera"));
         model.addAttribute("claveActualizada", parametros.containsKey("claveActualizada"));
         return "login";

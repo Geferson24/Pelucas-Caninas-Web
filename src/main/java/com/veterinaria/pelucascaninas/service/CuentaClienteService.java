@@ -23,13 +23,13 @@ public class CuentaClienteService {
     private final FotoMascotaService fotos;
     private static final List<String> ACTIVAS = List.of("PENDIENTE", "CONFIRMADA", "EN_ATENCION");
 
-    public record DatosCuenta(String nombre, String correo, boolean perfilCompleto) { }
+    public record DatosCuenta(String nombre, String correo, boolean perfilCompleto, boolean cuentaGoogle) { }
 
     public DatosCuenta datos(Integer usuarioId) {
         var u = usuarios.findById(usuarioId).orElseThrow(this::noEncontrado);
         var perfil = clientes.findByUsuarioId(usuarioId);
         return new DatosCuenta(perfil.map(ClienteEntity::getNombres).orElse(u.getNombre()),
-                u.getCorreo(), perfil.isPresent());
+                u.getCorreo(), perfil.isPresent(), "GOOGLE".equals(u.getProveedor()));
     }
 
     public PerfilClienteFormulario perfil(Integer usuarioId) {

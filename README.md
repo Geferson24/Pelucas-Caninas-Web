@@ -1,145 +1,263 @@
-# Pelucas Caninas — guía para el grupo
+# Pelucas Caninas — guía para ejecutar el proyecto
 
-Proyecto académico con Spring Boot, Thymeleaf, Spring Data JPA, Spring Security y MySQL.
-Esta guía permite ejecutar el proyecto en otra computadora desde cero.
+Sitio web responsive con panel de administración y portal del cliente.
+Tecnologías: Java 25, Spring Boot, Spring Security (con inicio de sesión con Google), Spring Data JPA, Thymeleaf y MySQL.
+
+Esta guía te lleva de cero a ver la página funcionando en `http://localhost:8080`.
+Tiempo estimado: 20 a 30 minutos la primera vez (la mayor parte es instalar y descargar).
+
+## Resumen rápido
+
+| Paso | Qué haces | Comando o acción clave |
+| --- | --- | --- |
+| 1 | Instalar Java 25, MySQL y Git | `winget install ...` o instaladores |
+| 2 | Descargar el proyecto | `git clone -b avance-final ...` |
+| 3 | Crear la base de datos (una sola vez) | `mysql ... "source database/pelucas_caninas.sql"` |
+| 4 | Crear tu archivo `.env` | `Copy-Item .env.example .env` |
+| 5 | Ejecutar | `.\mvnw.cmd spring-boot:run` |
+| 6 | (Opcional) Activar Google | Pegar 2 valores en `.env` |
+
+> Todos los comandos se escriben en **PowerShell**, dentro de la carpeta del proyecto
+> (la que contiene `pom.xml`). Tip: en el Explorador de archivos, entra a la carpeta,
+> pulsa clic derecho en un espacio vacío y elige **Abrir en Terminal**.
 
 ## 1. Instalar los requisitos
 
-- **JDK 25**. Verifica con `java -version` y `javac -version`: ambos deben indicar 25.
-  Configura `JAVA_HOME` con la carpeta de tu JDK y agrega su carpeta `bin` al PATH.
-- **MySQL Server 8.0.16 o superior**, iniciado en `localhost:3306`.
-  MySQL Workbench es la herramienta gráfica; también necesitas el servidor instalado.
-- **VS Code** con **Extension Pack for Java**. Spring Boot Extension Pack es opcional.
-- **Git**, si vas a clonar el repositorio. También puedes descargarlo como ZIP.
+| Programa | Versión | Para qué |
+| --- | --- | --- |
+| JDK (Java) | **25** | Ejecutar la aplicación |
+| MySQL Server | 8.0.16 o superior (recomendado 8.4) | Base de datos |
+| MySQL Workbench | cualquiera (opcional) | Interfaz gráfica para la base |
+| Git | cualquiera | Descargar el proyecto |
 
-No necesitas instalar Maven ni Node.js: el repositorio incluye Maven Wrapper.
-La primera ejecución necesita conexión a Internet para descargar las dependencias.
-Las fuentes, Bootstrap, Font Awesome y el mapa también usan servicios externos.
+No necesitas instalar Maven ni Node.js: el proyecto incluye `mvnw.cmd`.
 
-## 2. Descargar y abrir el proyecto
-
-En GitHub, pulsa **Code → HTTPS**, copia la URL y ejecuta:
+**Forma rápida (PowerShell, requiere `winget`, incluido en Windows 10/11):**
 
 ```powershell
-git clone URL_DEL_REPOSITORIO
+winget install EclipseAdoptium.Temurin.25.JDK
+winget install Oracle.MySQL
+winget install Oracle.MySQLWorkbench
+winget install Git.Git
 ```
 
-También puedes usar **Code → Download ZIP** y extraerlo. En VS Code selecciona
-**Archivo → Abrir carpeta** y abre la carpeta que contiene `pom.xml`, `mvnw.cmd`,
-`.mvn` y `src`. Espera a que Java termine de importar el proyecto Maven.
+Si `winget` no encuentra alguno, búscalo con `winget search temurin` o `winget search mysql`,
+o descarga los instaladores desde adoptium.net, dev.mysql.com y git-scm.com.
 
-## 3. Crear la base de datos de tu computadora
+**Al instalar MySQL**, elige una contraseña para el usuario `root` y **anótala**: la usarás en los pasos 3 y 4.
 
-Solo si todavía no tienes instalada la base de Pelucas Caninas:
+**Cierra y vuelve a abrir PowerShell**, y comprueba:
 
-1. Abre MySQL Workbench y conéctate a tu servidor local.
-2. Usa **File → Open SQL Script** y selecciona `database/pelucas_caninas.sql`.
-3. Ejecuta el archivo completo. Crea `pelucas_caninas`, sus diez tablas y los datos iniciales.
-4. Actualiza la lista de esquemas. Para comprobar las tablas, ejecuta:
-
-```sql
-USE pelucas_caninas;
-SHOW TABLES;
+```powershell
+java -version      # debe decir 25
+git --version
+Get-Service *mysql*   # el estado debe ser Running
 ```
 
-**Ejecuta el script de instalación una sola vez, en una base nueva.** Si ya tienes
-las tablas, no lo vuelvas a importar: conserva tus registros existentes.
-`spring.jpa.hibernate.ddl-auto=validate` comprueba el esquema; no lo crea ni modifica.
-Cada compañero usa su propia instancia y sus propios datos locales.
+Si MySQL aparece detenido: `Start-Service NOMBRE_DEL_SERVICIO` (por ejemplo `MySQL80`).
+La primera ejecución del proyecto necesita internet para descargar dependencias.
 
-**Si tu base ya existía antes de agregar las fotos de mascotas**, detén el proyecto,
-ejecuta en Workbench `database/migrations/20261030_foto_mascota.sql` y vuelve a
-iniciarlo. Solo añade la columna opcional `foto`; conserva los datos existentes.
-El script puede ejecutarse otra vez sin volver a agregar la columna. Para pedidos
-y respuestas a reclamos ejecuta además `database/migrations/20261030_pedidos_reclamos.sql`. Las bases
-nuevas creadas con el SQL de instalación actualizado ya incluyen ese campo.
+## 2. Descargar el proyecto
 
-## 4. Configurar el usuario y la contraseña de MySQL
+```powershell
+git clone -b avance-final https://github.com/Geferson24/Pelucas-Caninas-Web.git
+cd Pelucas-Caninas-Web
+```
 
-En la terminal PowerShell de VS Code, dentro del proyecto:
+`-b avance-final` descarga la rama con la versión final; la rama `main` conserva la versión original.
+Si prefieres, usa **Code → Download ZIP** en GitHub (con la rama `avance-final` seleccionada) y extrae el ZIP.
+
+## 3. Crear la base de datos (una sola vez)
+
+El archivo `database/pelucas_caninas.sql` crea la base `pelucas_caninas`, sus **11 tablas**
+(con claves foráneas y restricciones) y los datos iniciales: categorías, productos, servicios y una
+cuenta de administrador desactivada. **Ya incluye todo lo que agregan las migraciones**, así que en una
+instalación nueva **no ejecutes nada de la carpeta `migrations`**.
+
+> **Hazlo antes de ejecutar la aplicación por primera vez.** Si la app arranca primero, crea las tablas
+> vacías y el script fallará porque "la tabla ya existe" (mira la solución en *Problemas frecuentes*).
+
+### Opción A: con comandos (más rápida)
+
+Desde la carpeta del proyecto:
+
+```powershell
+$mysql = (Get-ChildItem "C:\Program Files\MySQL" -Recurse -Filter mysql.exe | Select-Object -First 1).FullName
+& $mysql -u root -p -e "source database/pelucas_caninas.sql"
+```
+
+Te pedirá la contraseña de `root`. Si no escribe nada y vuelve al prompt, salió bien. Para comprobarlo:
+
+```powershell
+& $mysql -u root -p -e "USE pelucas_caninas; SHOW TABLES;"
+```
+
+Debes ver 11 tablas. (La variable `$mysql` solo dura mientras no cierres esa terminal.)
+
+### Opción B: con MySQL Workbench
+
+1. Abre Workbench y entra a tu conexión local (`Local instance`) con la contraseña de `root`.
+2. Menú **File → Open SQL Script…** y elige `database/pelucas_caninas.sql`.
+3. Pulsa el botón del **rayo** (ejecuta todo el archivo, sin seleccionar fragmentos).
+4. En el panel izquierdo, clic en **Refresh** de *Schemas*: aparece `pelucas_caninas` con 11 tablas.
+
+### Empezar de cero
+
+Si algo salió mal y quieres repetir (esto **borra todos los datos** de la base):
+
+```powershell
+& $mysql -u root -p -e "DROP DATABASE pelucas_caninas;"
+& $mysql -u root -p -e "source database/pelucas_caninas.sql"
+```
+
+### ¿Y las migraciones?
+
+Solo sirven si tu base se creó **con una versión anterior** y quieres conservar sus datos. Ejecútalas en este
+orden, únicamente las que correspondan a lo que le falta a tu base:
+
+```powershell
+& $mysql -u root -p pelucas_caninas -e "source database/migrations/20261030_foto_mascota.sql"
+& $mysql -u root -p pelucas_caninas -e "source database/migrations/20261030_pedidos_reclamos.sql"
+& $mysql -u root -p pelucas_caninas -e "source database/migrations/20261031_auditoria_administrativa.sql"
+& $mysql -u root -p pelucas_caninas -e "source database/migrations/20261031_citas_adicionales.sql"
+& $mysql -u root -p pelucas_caninas -e "source database/migrations/20261125_login_google.sql"
+```
+
+Si una dice que la columna o tabla "ya existe", esa parte ya la tenías: continúa con la siguiente.
+Al arrancar, la aplicación también agrega automáticamente las tablas o columnas que falten (nunca borra datos).
+
+## 4. Crear tu archivo `.env`
+
+El `.env` guarda tu configuración personal. **Nunca se sube a GitHub** (está en `.gitignore`).
 
 ```powershell
 Copy-Item .env.example .env
+notepad .env
 ```
 
-Hazlo solo si no existe ya tu `.env`, para no reemplazar tu configuración.
-Después abre `.env` en VS Code y completa estos valores:
+Completa los valores (sin espacios alrededor del `=` ni comillas):
 
 ```dotenv
-DB_URL=jdbc:mysql://localhost:3306/pelucas_caninas?allowPublicKeyRetrieval=true&connectionTimeZone=America/Lima
+DB_URL=jdbc:mysql://localhost:3306/pelucas_caninas?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&connectionTimeZone=America/Lima
 DB_USER=root
-DB_PASSWORD=TU_CONTRASEÑA_LOCAL
+DB_PASSWORD=LA_CONTRASEÑA_DE_TU_MYSQL
+
+# Administrador (solo para el primer arranque; ver más abajo)
+ADMIN_BOOTSTRAP_ENABLED=true
+ADMIN_NAME=Administrador
+ADMIN_EMAIL=admin@pelucascaninas.example
+ADMIN_PASSWORD=UNA_CLAVE_TUYA_DE_8_O_MAS_CARACTERES
+
+# Opcional: inicio de sesión con Google (ver sección 6)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
 ```
 
-Usa tu contraseña de MySQL, no la de otro integrante. Si tu usuario no tiene
-contraseña, deja `DB_PASSWORD=` vacío. Si usas otro usuario o puerto, modifica
-`DB_USER` o `DB_URL`. `.env` está excluido de Git: comparte únicamente `.env.example`.
+| Variable | Qué poner |
+| --- | --- |
+| `DB_PASSWORD` | **Tu** contraseña de MySQL (cada compañero usa la suya, no la de otro) |
+| `ADMIN_*` | Activan la cuenta de administrador del script. Usa el mismo correo que aparece arriba |
+| `GOOGLE_*` | Te los pasa el dueño del proyecto por mensaje privado (sección 6). Puedes dejarlos vacíos |
 
-## 5. Ejecutar con un clic en VS Code (recomendado)
+Después de entrar una vez como administrador, cambia `ADMIN_BOOTSTRAP_ENABLED=false` y borra el valor de
+`ADMIN_PASSWORD`. La cuenta queda guardada en MySQL.
 
-El repositorio incluye `.vscode/launch.json`, que carga `${workspaceFolder}/.env`.
-
-1. Abre **Ejecutar y depurar** con **Ctrl+Shift+D**.
-2. Selecciona **Spring Boot-PelucasCaninasApplication<pelucas-caninas>**.
-3. Pulsa el triángulo verde o **F5**. **Ctrl+F5** ejecuta sin depuración.
-4. Espera a que la consola indique que Tomcat inició en el puerto **8080**.
-5. Abre [el sitio](http://localhost:8080) o [el administrador](http://localhost:8080/admin).
-
-Para detenerlo, pulsa el botón rojo de la depuración. Si cambias `.env`, detén y
-vuelve a iniciar la aplicación. Si la configuración no aparece, comprueba que
-abriste la carpeta de `pom.xml` y que las extensiones Java terminaron de cargar.
-
-### Alternativa: ejecutar desde una terminal PowerShell
-
-Maven desde la terminal **no carga `.env` automáticamente**. Configura las
-variables en esa misma terminal antes de arrancar:
+## 5. Ejecutar el proyecto
 
 ```powershell
-$env:DB_USER = 'root'
-$env:DB_URL = 'jdbc:mysql://localhost:3306/pelucas_caninas?allowPublicKeyRetrieval=true&connectionTimeZone=America/Lima'
-$credencial = Read-Host 'Contraseña de MySQL' -AsSecureString
-$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $credencial).Password
 .\mvnw.cmd spring-boot:run
 ```
 
-Si MySQL no tiene contraseña, reemplaza las dos líneas de captura por
-`$env:DB_PASSWORD = ''`. Detén el servidor con **Ctrl+C**.
-En macOS/Linux, usa variables de entorno de tu terminal y `./mvnw spring-boot:run`;
-si el wrapper no tiene permiso de ejecución, primero ejecuta `chmod +x mvnw`.
+La primera vez descarga dependencias (1 a 3 minutos). Cuando aparezca `Started PelucasCaninasApplication`,
+abre **http://localhost:8080**. Para detenerlo: **Ctrl + C**. Si cambias el `.env`, detén y vuelve a ejecutar.
 
-## 6. Comprobar que todo funciona
+La aplicación lee el `.env` sola, desde cualquier terminal o editor. Si usas VS Code, también puedes
+ejecutar con **F5** (el repositorio incluye `.vscode/launch.json`).
 
-- `/`: inicio, galería de mascotas, mapa y preguntas frecuentes.
-- `/productos`: catálogo, filtros, búsqueda y carrito.
-- `/servicios`, `/nosotros`, `/contacto`: páginas públicas independientes.
-- `/login`: inicio de sesión real con correo y contraseña de una cuenta activa.
-- `/mi-cuenta`: espacio privado del cliente; un administrador se redirige al panel.
-- `/admin`: panel exclusivo del rol ADMIN; prueba crear una categoría y después un producto asociado.
-- `/admin/servicios`: gestión de planes y cuidados adicionales.
-- `/admin/usuarios`, `/admin/clientes`, `/admin/mascotas`, `/admin/citas`: cuentas, familias, mascotas y agenda.
-- `/admin/pedidos`, `/admin/detalles-pedido`, `/admin/reclamos`: pedidos, sus productos y solicitudes de clientes.
+**Qué probar:**
 
-La web pública mantiene el contacto por WhatsApp. Los clientes autenticados también
-pueden solicitar citas y pedidos desde **Mi cuenta**. El libro de reclamaciones
-registra solicitudes en MySQL; el cliente puede consultar las
-respuestas y el administrador gestionarlas en `/admin/reclamos`. Usa datos ficticios.
+| Dirección | Qué debes ver |
+| --- | --- |
+| `/` , `/productos`, `/servicios` | Sitio público con datos de la base |
+| `/login` | Inicio de sesión (y botón de Google si lo configuraste) |
+| `/registro` | Crear una cuenta de cliente |
+| `/mi-cuenta` | Portal del cliente (mascotas, citas, pedidos, reclamos) |
+| `/admin` | Panel de administración (entra con `ADMIN_EMAIL` y `ADMIN_PASSWORD`) |
+
+## 6. Inicio de sesión con Google (opcional)
+
+Sin credenciales el botón simplemente no aparece y todo lo demás funciona igual.
+
+**Para activarlo en tu computadora:**
+
+1. El dueño del proyecto te envía por mensaje privado dos valores: `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
+2. Pégalos en tu `.env` y reinicia la aplicación. Aparece **Continuar con Google** en `/login` y `/registro`.
+3. Usa el puerto **8080**: la dirección de retorno autorizada es `http://localhost:8080/login/oauth2/code/google`.
+
+> **Nunca compartas el secreto por GitHub, el ZIP, capturas o el informe.** Si se filtra, se genera uno nuevo en Google Cloud.
+
+**Para el dueño del proyecto (quien creó las credenciales):**
+mientras la app de Google esté en modo *Testing*, solo pueden entrar los correos agregados como
+**usuarios de prueba**: Google Cloud Console → tu proyecto → *Google Auth Platform* → *Público (Audience)* →
+*Usuarios de prueba* → *Add users*. Otra opción es **publicar la aplicación**: con los permisos básicos
+(nombre y correo) no requiere verificación, y entonces cualquier cuenta de Google puede entrar.
+
+**Qué hace el sistema con Google:** guarda solo el identificador, el nombre y el correo verificado; no guarda contraseñas ni tokens.
+Una cuenta de cliente con el mismo correo se vincula automáticamente. Los administradores no entran con Google.
+
+## 7. Pruebas automatizadas (opcional)
+
+Hay 126 pruebas (31 unitarias y 95 de integración). Las de integración modifican datos, por eso necesitan una
+**base de pruebas aparte** (`pelucas_test`). Nunca apuntes las pruebas a tu base de trabajo.
+
+**a) Crear la base de pruebas (una vez):** copia del script con otro nombre de base.
+
+```powershell
+$f = "$env:TEMP\pelucas_test.sql"
+$sql = (Get-Content database/pelucas_caninas.sql -Raw -Encoding UTF8) -replace 'pelucas_caninas','pelucas_test'
+[System.IO.File]::WriteAllText($f, $sql, [System.Text.UTF8Encoding]::new($false))
+& $mysql -u root -p -e "source $($f -replace '\\','/')"
+```
+
+(En Workbench: abre el script, reemplaza con **Ctrl + H** `pelucas_caninas` por `pelucas_test` y ejecútalo.)
+
+**b) Agregar a tu `.env`:**
+
+```dotenv
+TEST_DB_URL=jdbc:mysql://localhost:3306/pelucas_test?allowPublicKeyRetrieval=true
+TEST_DB_USER=root
+TEST_DB_PASSWORD=LA_CONTRASEÑA_DE_TU_MYSQL
+```
+
+**c) Ejecutar:**
+
+```powershell
+.\mvnw.cmd test
+```
+
+Al final debe aparecer `Tests run: 126, Failures: 0, Errors: 0` y `BUILD SUCCESS`: captura esa pantalla como evidencia.
+Solo las unitarias (no usan base de datos): `.\mvnw.cmd test "-Dtest=CuentaGoogleServiceTest,SeguridadComponentesTest,LimiteIntentosLoginTest,FotoMascotaServiceTest,EntidadesValidacionTest"`.
+Los reportes por clase quedan en `target/surefire-reports/`.
 
 ## Problemas frecuentes
 
 | Mensaje o problema | Qué revisar |
 | --- | --- |
-| `Access denied for user` | Usuario y contraseña de tu MySQL en `.env`; reinicia la ejecución. |
-| `Communications link failure` / conexión rechazada | MySQL Server debe estar iniciado y el puerto de `DB_URL` debe ser el correcto. |
-| `Unknown database` / `Schema-validation: missing table` | Ejecuta el script completo solo si aún no instalaste la base y sus diez tablas. |
-| `Port 8080 was already in use` | Detén la otra ejecución. Si cambias `server.port` en `application.properties`, abre la web con ese nuevo puerto. |
-| Java no admite la versión 25 | Selecciona JDK 25 en **Java: Configure Java Runtime** y revisa `JAVA_HOME`. |
-| Maven no descarga dependencias | Revisa tu conexión a Internet y vuelve a ejecutar el wrapper. |
-| Faltan imágenes o estilos externos | Comprueba la conexión y recarga el navegador. Las imágenes locales vienen en el repositorio. |
-| El login rechaza la cuenta | Verifica correo, contraseña, rol y estado activo. Si no hay un ADMIN activo, usa el alta inicial descrita abajo. |
-| La web muestra 403 al guardar | Vuelve a cargar el formulario; el token CSRF puede haber vencido al cerrar sesión o reiniciar. |
+| `java` no es 25 o `JAVA_HOME` no definido | Cierra y abre PowerShell; verifica con `java -version`. Si persiste, define `JAVA_HOME` con la carpeta del JDK 25 |
+| `Access denied for user 'root'` | La contraseña de `DB_PASSWORD` no coincide con la de tu MySQL |
+| `Communications link failure` | MySQL no está iniciado: `Get-Service *mysql*` y `Start-Service ...` |
+| El script SQL dice `Table ... already exists` | La app arrancó antes que el script. Si no tienes datos que conservar, usa **Empezar de cero** (paso 3) |
+| La web abre pero no hay productos ni servicios | La base está vacía: importa `pelucas_caninas.sql` (paso 3) |
+| `Port 8080 was already in use` | Otra copia está corriendo: `netstat -ano \| findstr :8080` y luego `taskkill /PID NÚMERO /F` |
+| No aparece el botón de Google | `GOOGLE_CLIENT_ID` o `GOOGLE_CLIENT_SECRET` vacíos, o no reiniciaste la app |
+| Google: `redirect_uri_mismatch` | No estás usando `http://localhost:8080`; usa ese puerto y esa dirección |
+| Google: `access_denied` / app no verificada | Tu correo debe estar como usuario de prueba (ver sección 6) |
+| El login rechaza el admin | Revisa `ADMIN_BOOTSTRAP_ENABLED=true`, la clave de 8+ caracteres, y reinicia la app |
+| Maven no descarga dependencias | Revisa tu conexión a internet y vuelve a ejecutar |
+| Faltan estilos, fuentes o el mapa | Esos recursos vienen de internet; recarga con conexión |
+| 403 al guardar un formulario | Recarga la página del formulario (venció el token de seguridad) |
 
-Para recibir cambios del grupo, detén el proyecto y usa `git pull`. Si Git indica
-cambios locales en conflicto, consérvalos y resuélvelos con tu grupo antes de continuar.
+---
 
 ## Funcionalidades de este avance
 
@@ -158,7 +276,7 @@ cambios locales en conflicto, consérvalos y resuélvelos con tu grupo antes de 
 - Los servicios con citas asociadas no se pueden eliminar; pueden desactivarse.
 - La imagen se indica mediante una ruta local, por ejemplo `/img/bexter.jpg`.
   Debe existir en `src/main/resources/static/img`; no hay carga de archivos.
-- Hibernate valida el esquema existente; no crea, borra ni modifica tablas.
+- Hibernate (`ddl-auto=update`) agrega las tablas o columnas que falten y nunca borra datos; el script SQL sigue siendo la forma recomendada de crear la base con sus datos iniciales.
 
 El panel requiere iniciar sesión con una cuenta ADMIN activa. Las cuentas CLIENTE
 acceden a su página privada; el mantenimiento de usuarios se realiza desde el panel.
@@ -300,8 +418,11 @@ ni restablecen su contraseña.
 Este alta inicial también permite recuperar acceso si no queda ningún ADMIN
 activo; requiere acceso local a la configuración de la aplicación. No hay una
 página pública de registro de administradores ni contraseñas predeterminadas.
-Si ejecutas desde PowerShell, configura estas mismas variables con `$env:...`;
-Maven no lee `.env` por sí solo. No publiques tu `.env` en GitHub.
+La aplicación lee `.env` automáticamente, también con `mvnw.cmd`. No publiques tu `.env` en GitHub.
+
+### Inicio de sesión con Google
+
+Si existen `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`, `GoogleOAuthConfig` registra Google (OAuth 2.0 / OpenID Connect) y `SeguridadConfig` activa `oauth2Login`. `GoogleLoginSuccessHandler` convierte el acceso en una sesión normal de la aplicación y `CuentaGoogleService` crea o vincula la cuenta CLIENTE (columnas `proveedor` y `google_id` de `usuario`). Las cuentas ADMIN no pueden vincularse y las cuentas creadas con Google no tienen una contraseña conocida.
 
 ### Roles, páginas y cierre de sesión
 
@@ -485,21 +606,7 @@ Editar la respuesta actualiza esa fecha. No se envían correos ni mensajes exter
 
 ## Pruebas
 
-Las pruebas HTTP verifican el sitio, sesiones, roles, CSRF, migración de hashes y
-el CRUD completo de los diez módulos contra MySQL. Necesitan una
-instancia/base **exclusiva para pruebas**, con el esquema y los datos iniciales del
-script. No las apuntes a tu base de trabajo: prueban inserciones y eliminaciones.
-El perfil test exige TEST_DB_URL explícitamente para evitar usar la conexión normal.
-
-```powershell
-$env:TEST_DB_URL = 'jdbc:mysql://localhost:33316/pelucas_caninas?allowPublicKeyRetrieval=true'
-$env:TEST_DB_USER = 'root'
-# Configura TEST_DB_PASSWORD si tu instancia de pruebas tiene contraseña.
-.\mvnw.cmd test
-```
-
-El puerto 33316 es un ejemplo para una segunda instancia local; no se crea
-automáticamente al ejecutar Maven.
+Las pruebas unitarias y de integración (126 en total) se explican paso a paso en la sección 7 de esta guía. Las de integración requieren una base exclusiva de pruebas (`TEST_DB_URL`); el perfil de prueba exige esa variable para no tocar la base de trabajo.
 
 ## Reserva con cuidados adicionales
 
