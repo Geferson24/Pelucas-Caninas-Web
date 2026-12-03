@@ -19,9 +19,13 @@ CREATE TABLE usuario (
   correo VARCHAR(120) NOT NULL,
   password_hash VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL,
   rol VARCHAR(20) NOT NULL DEFAULT 'CLIENTE',
+  proveedor VARCHAR(20) NOT NULL DEFAULT 'LOCAL', -- LOCAL o GOOGLE
+  google_id VARCHAR(64) NULL,                      -- claim "sub" de Google
   activo BOOLEAN NOT NULL DEFAULT FALSE,
   fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT uk_usuario_correo UNIQUE (correo),
+  CONSTRAINT uk_usuario_google UNIQUE (google_id),
+  CONSTRAINT ck_usuario_proveedor CHECK (proveedor IN ('LOCAL', 'GOOGLE')),
   CONSTRAINT ck_usuario_nombre CHECK (CHAR_LENGTH(TRIM(nombre)) > 0),
   CONSTRAINT ck_usuario_correo CHECK (CHAR_LENGTH(TRIM(correo)) > 0),
   CONSTRAINT ck_usuario_rol CHECK (rol IN ('ADMIN', 'CLIENTE')),

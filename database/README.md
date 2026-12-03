@@ -8,7 +8,7 @@ Archivo de instalación: `pelucas_caninas.sql`. Requiere MySQL 8.0.16 o posterio
 1. Abre tu conexión al servidor MySQL.
 2. Selecciona **File → Open SQL Script** y abre `pelucas_caninas.sql`.
 3. Ejecuta el archivo completo con el botón del rayo (sin seleccionar un fragmento).
-4. Actualiza **Schemas**. Aparecerá `pelucas_caninas` con diez tablas.
+4. Actualiza **Schemas**. Aparecerá `pelucas_caninas` con once tablas.
 
 Es una instalación inicial, no una migración. No contiene DROP ni borra datos.
 Si ya existen tablas con estos nombres, no lo vuelvas a ejecutar: detente ante el

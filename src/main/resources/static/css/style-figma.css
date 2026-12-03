@@ -3966,3 +3966,49 @@ h1 em {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Inicio de sesión con Google */
+.login-divider {
+  margin: 1.4rem 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  font-size: 0.68rem;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+
+.login-google {
+  min-height: 54px;
+  padding: 0 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.login-google:hover {
+  box-shadow: 0 10px 24px rgba(32, 76, 53, 0.14);
+  transform: translateY(-2px);
+}
+
+.login-google svg {
+  width: 19px;
+  height: 19px;
+}

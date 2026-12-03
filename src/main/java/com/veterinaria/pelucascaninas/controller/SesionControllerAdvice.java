@@ -1,7 +1,10 @@
 package com.veterinaria.pelucascaninas.controller;
 
 import com.veterinaria.pelucascaninas.security.UsuarioAutenticado;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -12,7 +15,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 @ControllerAdvice
+@RequiredArgsConstructor
 public class SesionControllerAdvice {
+    private final ObjectProvider<ClientRegistrationRepository> clientesOAuth;
+
+    /** El botón de Google solo aparece si hay credenciales configuradas. */
+    @ModelAttribute("googleHabilitado")
+    public boolean googleHabilitado() {
+        return clientesOAuth.getIfAvailable() != null;
+    }
+
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     @ResponseStatus(HttpStatus.CONTENT_TOO_LARGE)
     public String fotoDemasiadoGrande(Authentication autenticacion, Model model) {

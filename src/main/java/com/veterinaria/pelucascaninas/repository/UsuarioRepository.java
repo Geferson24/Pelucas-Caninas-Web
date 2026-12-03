@@ -16,6 +16,8 @@ public interface UsuarioRepository extends JpaRepository<UsuarioEntity, Integer>
 
     Optional<UsuarioEntity> findByCorreoIgnoreCase(String correo);
 
+    Optional<UsuarioEntity> findByGoogleId(String googleId);
+
     boolean existsByRolAndActivoTrue(String rol);
 
     long countByRolAndActivoTrue(String rol);

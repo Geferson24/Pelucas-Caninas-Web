@@ -35,6 +35,7 @@
           <p class="login-demo" role="status" th:if="${sesionCerrada}">Cerraste sesión correctamente.</p>
           <p class="login-demo" role="status" th:if="${sesionRevocada}">Tu acceso cambió. Vuelve a iniciar sesión.</p>
           <p class="login-demo" role="status" th:if="${cuentaCreada == true}">Tu cuenta fue creada. Inicia sesión para gestionar tu perfil, mascotas, citas y pedidos.</p>
+          <p class="login-demo" role="alert" th:if="${errorGoogle}">No pudimos iniciar sesión con Google. Inténtalo de nuevo o usa tu correo y contraseña.</p>
           <p class="login-demo" role="alert" th:if="${esperaLogin}">Demasiados intentos de inicio de sesión. Espera unos minutos antes de volver a intentarlo.</p>
           <p class="login-demo" role="status" th:if="${claveActualizada}">Tu contraseña fue actualizada. Inicia sesión con la nueva contraseña.</p>
           <form
@@ -92,6 +93,7 @@
               </svg>
             </button>
           </form>
+          <div th:replace="~{fragments/acceso :: google}"></div>
           <p class="login__register">¿Aún no tienes cuenta? <a th:href="@{/registro}">Crear cuenta</a></p>
           <p class="login__register"><a th:href="@{/}">Volver al inicio</a></p>
         </div>

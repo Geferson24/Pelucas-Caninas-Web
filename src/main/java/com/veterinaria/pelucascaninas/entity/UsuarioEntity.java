@@ -36,6 +36,17 @@ public class UsuarioEntity {
     @Column(name = "password_hash", length = 255)
     private String passwordHash;
 
+    // Origen de la cuenta: LOCAL (correo y contraseña) o GOOGLE (inicio de sesión con Google).
+    @NotBlank
+    @Pattern(regexp = "LOCAL|GOOGLE")
+    @Column(nullable = false, length = 20, columnDefinition = "VARCHAR(20) NOT NULL DEFAULT 'LOCAL'")
+    private String proveedor = "LOCAL";
+
+    // Identificador estable de Google (claim "sub"). Solo se guarda este dato, nunca tokens.
+    @Size(max = 64)
+    @Column(name = "google_id", length = 64, unique = true)
+    private String googleId;
+
     @NotBlank
     @Pattern(regexp = "ADMIN|CLIENTE")
     @Column(nullable = false, length = 20)

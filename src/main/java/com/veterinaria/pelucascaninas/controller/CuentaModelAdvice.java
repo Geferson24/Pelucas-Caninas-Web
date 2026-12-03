@@ -16,6 +16,7 @@ public class CuentaModelAdvice {
         var datos = cuenta.datos(sesion.getId());
         model.addAttribute("nombreCuenta", datos.nombre()); model.addAttribute("correoCuenta", datos.correo());
         model.addAttribute("perfilCompleto", datos.perfilCompleto());
+        model.addAttribute("cuentaGoogle", datos.cuentaGoogle());
         model.addAttribute("ahora", LocalDateTime.now());
         model.addAttribute("seccionCuenta", "resumen");
     }
